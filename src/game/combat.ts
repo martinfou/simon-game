@@ -67,7 +67,8 @@ export function updateFighterPhysics(
   time: number,
   sound: SoundEngine,
   effects: EffectsManager,
-  onStepReached?: (stepIdx: number) => void
+  onStepReached?: (stepIdx: number) => void,
+  gravityMult = 1
 ): void {
   const def = HERO_DEFS[f.hero];
   f.animTime += dt;
@@ -142,7 +143,7 @@ export function updateFighterPhysics(
 
   // Angel wing glide
   f.gliding = f.hero === 'angel' && !f.onGround && ctrl.jump && f.vy > 30;
-  const gravity = f.dashTimer > 0 ? 0 : f.gliding ? 320 : 1480;
+  const gravity = (f.dashTimer > 0 ? 0 : f.gliding ? 320 : 1480) * gravityMult;
   f.vy = Math.min(f.gliding ? 165 : 920, f.vy + gravity * dt);
 
   // Move X & resolve solid wall collisions

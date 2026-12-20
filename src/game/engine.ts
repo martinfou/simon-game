@@ -102,6 +102,20 @@ export class GameEngine {
   private duelScores = { p1: 0, p2: 0 };
   private coopRevive = { p1: 0, p2: 0 };
 
+  // Secret Easter Eggs!
+  private eggs = {
+    rainbow: false,
+    bigHead: false,
+    moonGravity: false,
+    snowEverywhere: false,
+    godMode: false,
+    found: new Set<string>(),
+  };
+  private secretBuffer = '';
+  private konamiHistory: string[] = [];
+  private menuJumpCount = 0;
+  private revealSecretToast = 0;
+
   // Scanned 2023 PDF PNGs
   private scans: {
     menu: HTMLImageElement;
@@ -137,6 +151,7 @@ export class GameEngine {
 
     this.input.bindCanvasMouse(canvas, () => this.scene === 'playing' && !this.activeModal);
     this.bindPointerEvents();
+    this.bindEasterEggListener();
     this.resize();
     window.addEventListener('resize', () => this.resize());
   }
@@ -158,6 +173,95 @@ export class GameEngine {
     this.canvas.width = Math.floor(this.viewW * dpr);
     this.canvas.height = Math.floor(this.viewH * dpr);
     this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  private bindEasterEggListener(): void {
+    const KONAMI = [
+      'ArrowUp',
+      'ArrowUp',
+      'ArrowDown',
+      'ArrowDown',
+      'ArrowLeft',
+      'ArrowRight',
+      'ArrowLeft',
+      'ArrowRight',
+      'KeyB',
+      'KeyA',
+    ];
+
+    window.addEventListener('keydown', (e) => {
+      const target = e.target as HTMLElement | null;
+      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) return;
+
+      // Track Konami code
+      this.konamiHistory.push(e.code);
+      if (this.konamiHistory.length > KONAMI.length) {
+        this.konamiHistory.shift();
+      }
+      if (
+        this.konamiHistory.length === KONAMI.length &&
+        KONAMI.every((code, i) => this.konamiHistory[i] === code)
+      ) {
+        this.konamiHistory = [];
+        this.eggs.godMode = !this.eggs.godMode;
+        this.eggs.rainbow = true;
+        this.eggs.found.add('konami');
+        if (this.scene === 'playing' && this.p1) {
+          this.p1.maxHp = this.eggs.godMode ? 999 : HERO_DEFS[this.p1.hero].maxHp;
+          this.p1.hp = this.p1.maxHp;
+        }
+        this.celebrateEasterEgg(
+          this.eggs.godMode ? '🎮 KONAMI CODE! 999 HP GOD MODE!' : 'GOD MODE OFF',
+          '#fde047'
+        );
+      }
+
+      // Track typed secret words (SIMON, PAPA, DAD, MOON, NOEL, XMAS)
+      if (e.key.length === 1 && /[a-zA-Z]/.test(e.key)) {
+        this.secretBuffer = (this.secretBuffer + e.key.toUpperCase()).slice(-10);
+        if (this.secretBuffer.endsWith('SIMON')) {
+          this.eggs.rainbow = !this.eggs.rainbow;
+          this.eggs.found.add('simon');
+          this.celebrateEasterEgg(
+            this.eggs.rainbow ? '🌈 SIMON OVERDRIVE! RAINBOW MODE!' : 'SIMON OVERDRIVE OFF',
+            '#ff4d8d'
+          );
+        } else if (this.secretBuffer.endsWith('PAPA') || this.secretBuffer.endsWith('DAD')) {
+          this.eggs.bigHead = !this.eggs.bigHead;
+          this.eggs.found.add('dad');
+          this.celebrateEasterEgg(
+            this.eggs.bigHead ? '👑 DAD MODE! BIG HEAD ACTIVATED!' : 'BIG HEAD OFF',
+            '#38bdf8'
+          );
+        } else if (this.secretBuffer.endsWith('MOON')) {
+          this.eggs.moonGravity = !this.eggs.moonGravity;
+          this.eggs.found.add('moon');
+          this.celebrateEasterEgg(
+            this.eggs.moonGravity ? '🌙 MOON GRAVITY ON!' : 'NORMAL GRAVITY',
+            '#a78bfa'
+          );
+        } else if (this.secretBuffer.endsWith('NOEL') || this.secretBuffer.endsWith('XMAS')) {
+          this.eggs.snowEverywhere = !this.eggs.snowEverywhere;
+          this.eggs.found.add('noel');
+          this.celebrateEasterEgg(
+            this.eggs.snowEverywhere ? '❄️ SECRET SNOW & SANTA HATS ON!' : 'SNOW OFF',
+            '#f8fafc'
+          );
+        }
+      }
+    });
+  }
+
+  private celebrateEasterEgg(banner: string, color: string): void {
+    this.sound.unlock();
+    this.sound.playVictory(false);
+    this.effects.flash(color, 0.45);
+    this.effects.shake(10, 0.25);
+    const cx = this.scene === 'playing' && this.p1 ? this.p1.x + 17 : this.viewW / 2;
+    const cy = this.scene === 'playing' && this.p1 ? this.p1.y : this.viewH / 2;
+    this.effects.burst(cx, cy, color, 28, 340, 'square');
+    this.effects.burst(cx, cy, '#fde047', 20, 280, 'circle');
+    this.showBanner(banner, 2.6);
   }
 
   private bindPointerEvents(): void {
@@ -210,6 +314,13 @@ export class GameEngine {
         const pb = this.revealPlayBox;
         if (mx >= pb.x && mx <= pb.x + pb.w && my >= pb.y && my <= pb.y + pb.h) {
           this.triggerRevealTransition();
+          return;
+        }
+        // Secret click on the top badge reveals a cheeky Dad Easter-egg hint!
+        if (my < Math.max(55, this.viewH * 0.1) && Math.abs(mx - this.viewW / 2) < 180) {
+          this.revealSecretToast = 5.0;
+          this.eggs.found.add('reveal_hint');
+          this.sound.playPencilClick();
           return;
         }
         // Left-clicking a drawing opens the full-screen Pan & Zoom Lightbox!
@@ -437,6 +548,7 @@ export class GameEngine {
     const { p1: c1, p2: c2 } = this.input.sample(hasP2);
 
     if (this.scene === 'archive_reveal') {
+      if (this.revealSecretToast > 0) this.revealSecretToast = Math.max(0, this.revealSecretToast - rawDt);
       if (this.activeModal) {
         if (this.input.escapePressed) {
           this.closeModal();
@@ -478,7 +590,33 @@ export class GameEngine {
       const menuGround: Platform[] = [
         { x: -100, y: groundY, w: this.viewW + 200, h: 120, kind: 'menu_ground' },
       ];
-      updateFighterPhysics(this.menuHero, c1, menuGround, null, dt, this.time, this.sound, this.effects);
+      if (c1.jumpPressed) {
+        this.menuJumpCount += 1;
+        if (this.menuJumpCount === 5 && !this.eggs.found.has('menu_jump')) {
+          this.eggs.found.add('menu_jump');
+          this.celebrateEasterEgg(
+            this.saved.language === 'fr'
+              ? '✨ SECRET DU MENU TROUVÉ !'
+              : '✨ MENU GRASS SECRET FOUND!',
+            '#4ade80'
+          );
+        }
+      }
+      if (this.eggs.snowEverywhere) {
+        this.effects.spawnSnow(0, this.viewW, 0);
+      }
+      updateFighterPhysics(
+        this.menuHero,
+        c1,
+        menuGround,
+        null,
+        dt,
+        this.time,
+        this.sound,
+        this.effects,
+        undefined,
+        this.eggs.moonGravity ? 0.48 : 1
+      );
       this.menuHero.x = Math.max(16, Math.min(this.viewW - this.menuHero.w - 16, this.menuHero.x));
       triggerHeroAttacks(this.menuHero, c1, null, this.menuProjectiles, this.sound, this.effects);
       updateProjectiles(this.menuProjectiles, [], dt, this.sound, this.effects);
@@ -500,10 +638,11 @@ export class GameEngine {
     this.runTimeMs += rawDt * 1000;
     this.levelElapsedSec += dt;
     updateMovingPlatforms(this.level.platforms, this.levelElapsedSec);
-    const isChristmas = this.mode === 'christmas';
+    const isChristmas = this.mode === 'christmas' || this.eggs.snowEverywhere;
     if (isChristmas) {
       this.effects.spawnSnow(this.camX - 100, this.viewW + 200, this.camY);
     }
+    const gravMult = this.eggs.moonGravity ? 0.48 : 1;
 
     if (this.mode === 'duel' && this.p2) {
       updateFighterPhysics(this.p1, c1, this.level.platforms, this.level, dt, this.time, this.sound, this.effects);
@@ -563,7 +702,8 @@ export class GameEngine {
         this.time,
         this.sound,
         this.effects,
-        (s) => onStep(s, this.p1.x, this.p1.y)
+        (s) => onStep(s, this.p1.x, this.p1.y),
+        gravMult
       );
     }
 
@@ -577,7 +717,8 @@ export class GameEngine {
         this.time,
         this.sound,
         this.effects,
-        (s) => onStep(s, this.p2!.x, this.p2!.y)
+        (s) => onStep(s, this.p2!.x, this.p2!.y),
+        gravMult
       );
     }
 
@@ -860,7 +1001,25 @@ export class GameEngine {
     ctx.font = 'italic 600 15px Georgia, "Times New Roman", serif';
     this.drawWrappedText(ctx, this.t.archiveSub, w / 2, Math.max(98, h * 0.165), Math.min(760, w - 56), 21);
 
-    // Hint + Dedicated PLAY button at the bottom
+    if (this.revealSecretToast > 0) {
+      ctx.save();
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+      ctx.beginPath();
+      ctx.roundRect(w / 2 - 270, 52, 540, 34, 999);
+      ctx.fill();
+      ctx.fillStyle = '#fde047';
+      ctx.font = '700 13px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(
+        isFr
+          ? '🥚 P.S. Essaie de taper SIMON, PAPA, MOON, NOEL ou le Konami Code dans le jeu 😉'
+          : '🥚 P.S. Try typing SIMON, DAD, MOON, XMAS or the Konami Code in-game 😉',
+        w / 2,
+        69
+      );
+      ctx.restore();
+    }
     const pbW = 210;
     const pbH = 54;
     this.revealPlayBox = { x: w / 2 - pbW / 2, y: h - 104, w: pbW, h: pbH };
@@ -1176,11 +1335,35 @@ export class GameEngine {
 
     // Live playable hero on the menu grass!
     drawHero(ctx, this.menuHero, this.time, {
+      christmas: this.eggs.snowEverywhere,
       graphite: this.saved.useGraphiteSkin,
+      bigHead: this.eggs.bigHead,
+      rainbow: this.eggs.rainbow,
       label: this.t.heroes[this.saved.selectedHero].name,
     });
     for (const p of this.menuProjectiles) drawProjectile(ctx, p, this.time);
     this.effects.renderWorld(ctx);
+
+    if (this.bannerTimer > 0) {
+      ctx.save();
+      ctx.textAlign = 'center';
+      ctx.font = '900 28px system-ui, sans-serif';
+      ctx.lineWidth = 5;
+      ctx.strokeStyle = '#090b12';
+      ctx.strokeText(this.bannerText, w / 2, 130);
+      ctx.fillStyle = '#fde047';
+      ctx.fillText(this.bannerText, w / 2, 130);
+      ctx.restore();
+    }
+
+    if (this.eggs.found.size > 0) {
+      ctx.save();
+      ctx.fillStyle = '#fde047';
+      ctx.font = '800 13px system-ui, sans-serif';
+      ctx.textAlign = 'right';
+      ctx.fillText(`🥚 SECRETS: ${this.eggs.found.size}/7`, w - 20, 34);
+      ctx.restore();
+    }
 
     // Best time & subtle bottom hint
     ctx.save();
@@ -1197,7 +1380,7 @@ export class GameEngine {
   }
 
   private renderGameplay(ctx: CanvasRenderingContext2D, w: number, h: number): void {
-    const isChristmas = this.mode === 'christmas';
+    const isChristmas = this.mode === 'christmas' || this.eggs.snowEverywhere;
     drawBackgroundGrid(ctx, w, h, this.camX, isChristmas, 0, {
       top: this.level.meta.bgTop,
       bottom: this.level.meta.bgBottom,
@@ -1222,6 +1405,8 @@ export class GameEngine {
       drawHero(ctx, this.p1, this.time, {
         christmas: isChristmas,
         graphite: this.saved.useGraphiteSkin,
+        bigHead: this.eggs.bigHead,
+        rainbow: this.eggs.rainbow,
         label: this.mode === 'duel' || this.mode === 'coop' ? 'P1 · SIMON' : undefined,
       });
     }
@@ -1229,6 +1414,8 @@ export class GameEngine {
     if (this.p2 && this.p2.hp > 0) {
       drawHero(ctx, this.p2, this.time, {
         christmas: isChristmas,
+        bigHead: this.eggs.bigHead,
+        rainbow: this.eggs.rainbow,
         label: this.saved.language === 'fr' ? 'P2 · PAPA' : 'P2 · DAD',
       });
     }
@@ -1236,6 +1423,7 @@ export class GameEngine {
     if (this.boss && this.boss.hp > 0) {
       drawHero(ctx, this.boss, this.time, {
         christmas: isChristmas,
+        bigHead: this.eggs.bigHead,
         label: this.boss.aiState === 'windup' ? `${this.boss.aiTelegraph ?? '!'} ATTACK` : undefined,
       });
     }

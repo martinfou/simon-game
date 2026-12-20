@@ -31,6 +31,8 @@ export function drawHero(
     christmas?: boolean;
     graphite?: boolean;
     label?: string;
+    bigHead?: boolean;
+    rainbow?: boolean;
   } = {}
 ): void {
   const boil = Math.floor(time * 6);
@@ -38,9 +40,10 @@ export function drawHero(
   const isGraphite = Boolean(opts.graphite);
   const isShadow = Boolean(f.isShadowMirror);
   const isChristmas = Boolean(opts.christmas);
+  const rainbowColor = `hsl(${Math.floor((time * 220) % 360)}, 92%, 62%)`;
 
-  const primary = isGraphite ? '#27272a' : isShadow ? '#181028' : def.color;
-  const accent = isGraphite ? '#52525b' : isShadow ? '#ff006e' : def.accent;
+  const primary = opts.rainbow ? rainbowColor : isGraphite ? '#27272a' : isShadow ? '#181028' : def.color;
+  const accent = opts.rainbow ? '#ffffff' : isGraphite ? '#52525b' : isShadow ? '#ff006e' : def.accent;
   const stroke = isGraphite ? '#18181b' : f.hitFlash > 0 ? '#ffffff' : isShadow ? '#ff4d8d' : '#f8fafc';
 
   ctx.save();
@@ -224,6 +227,12 @@ export function drawHero(
   ctx.restore();
 
   // === HEAD / HOOD ===
+  ctx.save();
+  if (opts.bigHead) {
+    ctx.translate(0, -14);
+    ctx.scale(1.65, 1.65);
+    ctx.translate(0, 14);
+  }
   ctx.fillStyle = f.hitFlash > 0 ? '#ffffff' : primary;
   ctx.strokeStyle = stroke;
   ctx.lineWidth = 2.4;
@@ -350,6 +359,8 @@ export function drawHero(
     ctx.fill();
     ctx.restore();
   }
+
+  ctx.restore(); // close bigHead transform
 
   ctx.restore();
 
