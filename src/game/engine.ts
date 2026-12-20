@@ -279,7 +279,7 @@ export class GameEngine {
         this.revealHeaderHover =
           my >= 12 && my <= Math.max(210, this.viewH * 0.32) && Math.abs(mx - this.viewW / 2) <= Math.min(390, this.viewW * 0.45);
         if (this.revealHeaderHover && !wasHeaderHover) {
-          this.revealSecretToast = 1.0;
+          this.revealSecretToast = 0.5;
           this.eggs.found.add('reveal_hint');
         }
         let found = -1;
@@ -324,9 +324,9 @@ export class GameEngine {
           this.triggerRevealTransition();
           return;
         }
-        // Secret click on the top badge reveals a cheeky Dad Easter-egg hint for 1 second!
+        // Secret click on the top badge reveals a cheeky Dad Easter-egg hint for 0.5 seconds!
         if (my < Math.max(55, this.viewH * 0.1) && Math.abs(mx - this.viewW / 2) < 180) {
-          this.revealSecretToast = 1.0;
+          this.revealSecretToast = 0.5;
           this.eggs.found.add('reveal_hint');
           this.sound.playPencilClick();
           return;
