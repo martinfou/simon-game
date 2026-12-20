@@ -13,6 +13,11 @@ export const MUSIC_TRACKS: TrackMeta[] = [
   { id: 'boss', en: 'Dark Boss Metal', fr: 'Boss Métal' },
   { id: 'christmas', en: 'Jingle Bells 8-Bit', fr: 'Noël 8-Bit' },
   { id: 'chillwave', en: '80s Outrun Synth', fr: 'Synthwave 80s' },
+  { id: 'cyberpunk', en: 'Cyberpunk Chase', fr: 'Poursuite Cyber' },
+  { id: 'pirate', en: 'Sky Pirate Jig', fr: 'Pirate des Nuages' },
+  { id: 'dungeon', en: 'Haunted Castle', fr: 'Château Hanté' },
+  { id: 'funk', en: 'Neon Disco Funk', fr: 'Funk Néon' },
+  { id: 'heroic', en: 'Anime Hero Theme', fr: 'Thème Héroïque' },
 ];
 
 type ResolvedTrack = Exclude<MusicTrackId, 'auto'>;
@@ -25,7 +30,7 @@ interface TrackPattern {
   leadWave: OscillatorType;
   bassWave: OscillatorType;
   arpWave: OscillatorType;
-  drumStyle: 'none' | 'arcade' | 'metal' | 'sleigh' | 'outrun';
+  drumStyle: 'none' | 'arcade' | 'metal' | 'sleigh' | 'outrun' | 'club' | 'march' | 'disco';
 }
 
 const PATTERNS: Record<ResolvedTrack, TrackPattern> = {
@@ -83,6 +88,61 @@ const PATTERNS: Record<ResolvedTrack, TrackPattern> = {
     bassWave: 'sawtooth',
     arpWave: 'triangle',
     drumStyle: 'outrun',
+  },
+  // Gritty fast C Minor Cyberpunk club chase
+  cyberpunk: {
+    tempoMs: 118,
+    bass: [65.41, 0, 65.41, 77.78, 65.41, 0, 98.0, 87.31, 65.41, 0, 65.41, 77.78, 116.54, 98.0, 77.78, 65.41],
+    lead: [523.25, 0, 622.25, 523.25, 0, 466.16, 523.25, 0, 783.99, 0, 698.46, 622.25, 523.25, 0, 466.16, 0],
+    arp: [261.63, 311.13, 392.0, 311.13, 233.08, 311.13, 392.0, 466.16],
+    leadWave: 'square',
+    bassWave: 'sawtooth',
+    arpWave: 'square',
+    drumStyle: 'club',
+  },
+  // Bouncy 6/8 D Dorian Sky Pirate Jig
+  pirate: {
+    tempoMs: 152,
+    bass: [146.83, 0, 220.0, 146.83, 0, 220.0, 130.81, 0, 196.0, 146.83, 0, 220.0],
+    lead: [587.33, 659.25, 698.46, 880.0, 698.46, 659.25, 523.25, 587.33, 659.25, 587.33, 440.0, 0],
+    arp: [293.66, 349.23, 440.0, 261.63, 329.63, 392.0],
+    leadWave: 'triangle',
+    bassWave: 'triangle',
+    arpWave: 'sine',
+    drumStyle: 'march',
+  },
+  // Spooky Castlevania-style B Harmonic Minor Haunted Castle
+  dungeon: {
+    tempoMs: 185,
+    bass: [123.47, 0, 123.47, 0, 130.81, 0, 116.54, 0, 123.47, 0, 146.83, 0, 138.59, 0, 116.54, 0],
+    lead: [493.88, 587.33, 739.99, 698.46, 587.33, 493.88, 466.16, 587.33, 493.88, 739.99, 932.33, 739.99, 698.46, 587.33, 466.16, 493.88],
+    arp: [246.94, 293.66, 369.99, 466.16, 369.99, 293.66, 246.94, 233.08],
+    leadWave: 'square',
+    bassWave: 'sawtooth',
+    arpWave: 'square',
+    drumStyle: 'none',
+  },
+  // Groovy A Dorian Neon Disco Funk with octave slap bass
+  funk: {
+    tempoMs: 140,
+    bass: [110.0, 220.0, 0, 110.0, 130.81, 0, 146.83, 164.81, 110.0, 220.0, 0, 164.81, 146.83, 130.81, 98.0, 110.0],
+    lead: [440.0, 0, 523.25, 0, 659.25, 587.33, 523.25, 0, 440.0, 659.25, 0, 783.99, 659.25, 0, 587.33, 523.25],
+    arp: [440.0, 0, 523.25, 659.25, 0, 587.33, 440.0, 0],
+    leadWave: 'triangle',
+    bassWave: 'sawtooth',
+    arpWave: 'square',
+    drumStyle: 'disco',
+  },
+  // Soaring B-flat Major Heroic Anime Opening Theme
+  heroic: {
+    tempoMs: 124,
+    bass: [116.54, 116.54, 146.83, 174.61, 130.81, 130.81, 155.56, 196.0, 155.56, 155.56, 174.61, 146.83, 130.81, 146.83, 174.61, 233.08],
+    lead: [466.16, 587.33, 698.46, 0, 932.33, 880.0, 783.99, 698.46, 622.25, 698.46, 783.99, 0, 880.0, 932.33, 1046.5, 0],
+    arp: [233.08, 293.66, 349.23, 466.16, 261.63, 311.13, 392.0, 523.25],
+    leadWave: 'square',
+    bassWave: 'triangle',
+    arpWave: 'triangle',
+    drumStyle: 'arcade',
   },
 };
 
@@ -311,6 +371,16 @@ export class SoundEngine {
         if (step % 4 === 0) this.tone(105, 0.11, 'sine', 0.075, 34); // Deep 80s kick
         if (step % 8 === 4) this.noise(0.14, 0.08, 1200); // Big gated 80s snare!
         if (step % 2 === 1) this.noise(0.03, 0.022, 6200);
+      } else if (pat.drumStyle === 'club') {
+        if (step % 4 === 0) this.tone(125, 0.1, 'sine', 0.085, 32); // Four-on-the-floor punchy kick
+        if (step % 4 === 2) this.noise(0.045, 0.045, 7200); // Crisp open hat on offbeat
+      } else if (pat.drumStyle === 'march') {
+        if (step % 6 === 0) this.tone(115, 0.09, 'sine', 0.065, 45);
+        if (step % 6 === 3) this.noise(0.06, 0.055, 2100); // Snare on 4th beat of 6/8 jig
+      } else if (pat.drumStyle === 'disco') {
+        if (step % 4 === 0) this.tone(120, 0.09, 'sine', 0.075, 38);
+        if (step % 4 === 2) this.noise(0.07, 0.06, 2600); // Clap/snare
+        if (step % 2 === 1) this.noise(0.03, 0.032, 6600); // Disco hi-hat groove
       }
 
       this.bgmStep++;

@@ -4,7 +4,18 @@ export type Difficulty = 'normal' | 'nightmare';
 
 export type Language = 'en' | 'fr';
 
-export type MusicTrackId = 'auto' | 'sketchbook' | 'arcade' | 'boss' | 'christmas' | 'chillwave';
+export type MusicTrackId =
+  | 'auto'
+  | 'sketchbook'
+  | 'arcade'
+  | 'boss'
+  | 'christmas'
+  | 'chillwave'
+  | 'cyberpunk'
+  | 'pirate'
+  | 'dungeon'
+  | 'funk'
+  | 'heroic';
 
 export type GameMode = 'campaign' | 'christmas' | 'duel' | 'boss_rush' | 'coop';
 
