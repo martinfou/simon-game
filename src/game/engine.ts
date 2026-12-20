@@ -115,6 +115,7 @@ export class GameEngine {
   private konamiHistory: string[] = [];
   private menuJumpCount = 0;
   private revealSecretToast = 0;
+  private revealHeaderHover = false;
 
   // Scanned 2023 PDF PNGs
   private scans: {
@@ -274,6 +275,11 @@ export class GameEngine {
         if (this.activeModal) return;
         const pb = this.revealPlayBox;
         this.revealPlayHover = mx >= pb.x && mx <= pb.x + pb.w && my >= pb.y && my <= pb.y + pb.h;
+        this.revealHeaderHover =
+          my >= 12 && my <= Math.max(210, this.viewH * 0.32) && Math.abs(mx - this.viewW / 2) <= Math.min(390, this.viewW * 0.45);
+        if (this.revealHeaderHover) {
+          this.eggs.found.add('reveal_hint');
+        }
         let found = -1;
         if (!this.revealPlayHover) {
           // Check currently zoomed card first so hover stays stable while zoomed
@@ -989,9 +995,13 @@ export class GameEngine {
 
     // Copy header + wrapped heartfelt letter from Dad
     ctx.textAlign = 'center';
-    ctx.fillStyle = '#dc2626';
+    ctx.fillStyle = this.revealHeaderHover ? '#7c5cff' : '#dc2626';
     ctx.font = '800 12px system-ui, sans-serif';
-    ctx.fillText(this.t.archiveBadge, w / 2, Math.max(32, h * 0.065));
+    ctx.fillText(
+      this.revealHeaderHover ? `✦ ${this.t.archiveBadge} ✦` : this.t.archiveBadge,
+      w / 2,
+      Math.max(32, h * 0.065)
+    );
 
     ctx.fillStyle = '#0f172a';
     ctx.font = `900 ${Math.min(40, Math.max(26, w * 0.036))}px system-ui, sans-serif`;
@@ -1001,22 +1011,27 @@ export class GameEngine {
     ctx.font = 'italic 600 15px Georgia, "Times New Roman", serif';
     this.drawWrappedText(ctx, this.t.archiveSub, w / 2, Math.max(98, h * 0.165), Math.min(760, w - 56), 21);
 
-    if (this.revealSecretToast > 0) {
+    if (this.revealSecretToast > 0 || this.revealHeaderHover) {
       ctx.save();
-      ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+      const toastW = Math.min(580, w - 32);
+      const toastY = Math.max(206, h * 0.305);
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+      ctx.strokeStyle = '#fde047';
+      ctx.lineWidth = 1.8;
       ctx.beginPath();
-      ctx.roundRect(w / 2 - 270, 52, 540, 34, 999);
+      ctx.roundRect(w / 2 - toastW / 2, toastY, toastW, 34, 999);
       ctx.fill();
+      ctx.stroke();
       ctx.fillStyle = '#fde047';
       ctx.font = '700 13px system-ui, sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(
         isFr
-          ? '🥚 P.S. Essaie de taper SIMON, PAPA, MOON, NOEL ou le Konami Code dans le jeu 😉'
-          : '🥚 P.S. Try typing SIMON, DAD, MOON, XMAS or the Konami Code in-game 😉',
+          ? '🥚 Astuce secrète : tape SIMON, PAPA, MOON, NOEL ou le Konami Code dans le jeu 😉'
+          : '🥚 Secret hint: try typing SIMON, DAD, MOON, XMAS or the Konami Code in-game 😉',
         w / 2,
-        69
+        toastY + 17
       );
       ctx.restore();
     }
