@@ -1872,7 +1872,7 @@ export class GameEngine {
 
     drawLevelWorld(g, lvl, this.time, {
       christmas: false,
-      xray: lvl.meta.id === 0,
+      xray: lvl.meta.id === 0 || Boolean(lvl.meta.upsideDown),
       levelScanImg: this.scans.level,
       highestStep: 9,
     });
@@ -2383,7 +2383,9 @@ export class GameEngine {
       (this.mode === 'campaign' || this.mode === 'coop') &&
       this.currentLevelIdx < LEVEL_METAS.length - 1;
     const isFr = this.saved.language === 'fr';
-    const nextLabel = isFr ? `Page Suivante (${this.currentLevelIdx + 2}/4) ▶` : `Next Page (${this.currentLevelIdx + 2}/4) ▶`;
+    const nextLabel = isFr
+      ? `Page Suivante (${this.currentLevelIdx + 2}/${LEVEL_METAS.length}) ▶`
+      : `Next Page (${this.currentLevelIdx + 2}/${LEVEL_METAS.length}) ▶`;
 
     this.uiLayer.innerHTML = `
       <div class="modal-backdrop">

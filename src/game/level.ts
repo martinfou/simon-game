@@ -15,6 +15,7 @@ export interface LevelMeta {
   silverMs: number;
   hasLava: boolean;
   lavaBaseY: number;
+  upsideDown?: boolean;
 }
 
 export interface LevelData {
@@ -97,6 +98,23 @@ export const LEVEL_METAS: LevelMeta[] = [
     hasLava: true,
     lavaBaseY: 690,
   },
+  {
+    id: 4,
+    enName: 'Page 5 · Upside-Down Sketch',
+    frName: 'Page 5 · Le Dessin à l’Envers',
+    enSub: 'Your original level drawing flipped 180° upside down — Stranger Sketch!',
+    frSub: 'Ton dessin original retourné à 180° la tête en bas — Monde à l’Envers !',
+    bossHero: 'reaper',
+    bossIsShadow: true,
+    bgTop: '#06151c',
+    bgBottom: '#2b0924',
+    accent: '#2dd4bf',
+    goldMs: 40000,
+    silverMs: 62000,
+    hasLava: false,
+    lavaBaseY: 900,
+    upsideDown: true,
+  },
 ];
 
 let nextMinionId = 1;
@@ -139,7 +157,8 @@ export function buildLevel(levelIndex: number, playerHero: HeroId = 'reaper'): L
   if (idx === 0) return buildPage1(meta);
   if (idx === 1) return buildPage2(meta);
   if (idx === 2) return buildPage3(meta);
-  return buildPage4(meta);
+  if (idx === 3) return buildPage4(meta);
+  return buildPage5(meta);
 }
 
 /** Page 1: Faithful translation of Simon's original level sketch */
@@ -334,6 +353,64 @@ function buildPage4(meta: LevelMeta): LevelData {
     duelSpawnP2: { x: 2510, y: 230 },
     killY: 820,
     worldWidth: 2780,
+    worldHeight: 820,
+  };
+}
+
+/** Page 5: Simon's original level drawing flipped 180° upside down! */
+function buildPage5(meta: LevelMeta): LevelData {
+  const platforms: Platform[] = [
+    // Right-to-left flipped geometry: start on the inverted high ramp, descend/bounce under inverted stairs!
+    { x: 20, y: 330, w: 220, h: 420, kind: 'cliff' },
+    { x: 290, y: 420, w: 86, h: 24, kind: 'bounce' },
+    // Inverted wavy canyon plateau
+    { x: 430, y: 310, w: 460, h: 34, kind: 'upper' },
+    { x: 520, y: 520, w: 320, h: 220, kind: 'cliff' },
+    // 10 inverted descending/ascending mirrored steps!
+  ];
+
+  for (let i = 0; i < 10; i++) {
+    const stepX = 920 + i * 82;
+    const stepY = 300 + i * 24;
+    platforms.push({
+      x: stepX,
+      y: stepY,
+      w: 58,
+      h: 26,
+      kind: 'stair',
+      stepIndex: 9 - i,
+    });
+  }
+
+  platforms.push(
+    // Bounce pad at the bottom of the inverted staircase launches up to the upside-down summit!
+    { x: 1755, y: 530, w: 92, h: 26, kind: 'bounce' },
+    { x: 1890, y: 315, w: 770, h: 410, kind: 'summit' },
+    { x: 2030, y: 185, w: 165, h: 22, kind: 'upper' },
+    { x: 2360, y: 185, w: 165, h: 22, kind: 'upper' }
+  );
+
+  const minions: Minion[] = [
+    makeMinion(560, 488, 535, 810, 'walker', '#2dd4bf', 34),
+    makeMinion(490, 278, 445, 850, 'hopper', '#f472b6', 34),
+    makeMinion(1200, 340, 1120, 1420, 'hopper', '#2dd4bf', 34),
+  ];
+
+  return {
+    meta,
+    platforms,
+    wavyRails: [
+      { startX: 220, endX: 900, baseY: 210, amplitude: -32, frequency: 0.016 },
+      { startX: 1620, endX: 2080, baseY: 220, amplitude: -28, frequency: 0.017 },
+    ],
+    minions,
+    spawnP1: { x: 80, y: 260 },
+    summitTriggerX: 1910,
+    bossSpawn: { x: 2480, y: 240 },
+    duelSpawnP1: { x: 2020, y: 240 },
+    duelSpawnP2: { x: 2510, y: 240 },
+    killY: 820,
+    worldWidth: 2760,
     worldHeight: 820,
   };
 }
