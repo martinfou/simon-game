@@ -79,6 +79,9 @@ export class GameEngine {
   private menuHitboxes: MenuHitbox[] = [];
   private hoverId: MenuHitbox['id'] | null = null;
   private charPreviewCanvases: { hero: HeroId; canvas: HTMLCanvasElement }[] = [];
+  private levelPreviewCanvas: HTMLCanvasElement | null = null;
+  private levelPreviewIdx = 0;
+  private levelPreviewData: LevelData | null = null;
 
   // Playing state
   private p1!: Fighter;
@@ -453,6 +456,8 @@ export class GameEngine {
     if (this.activeModal) {
       if (this.activeModal === 'character_select') {
         this.renderCharPreviewCanvases();
+      } else if (this.activeModal === 'level_select') {
+        this.renderLevelPreviewCanvas();
       }
       if (this.input.escapePressed || (this.activeModal === 'help' && this.input.helpPressed)) {
         this.closeModal();
@@ -1405,6 +1410,8 @@ export class GameEngine {
   private closeModal(): void {
     this.activeModal = null;
     this.charPreviewCanvases = [];
+    this.levelPreviewCanvas = null;
+    this.levelPreviewData = null;
     this.uiLayer.innerHTML = '';
     if (this.scene === 'playing') {
       this.renderHudHelpButton();
@@ -1544,12 +1551,21 @@ export class GameEngine {
     const medalIcon = (m?: 'bronze' | 'silver' | 'gold') =>
       m === 'gold' ? '🥇 OR' : m === 'silver' ? '🥈 ARGENT' : m === 'bronze' ? '🥉 BRONZE' : '';
 
+    this.levelPreviewIdx = this.currentLevelIdx;
+    this.levelPreviewData = buildLevel(this.levelPreviewIdx, this.saved.selectedHero);
+
     this.uiLayer.innerHTML = `
       <div class="modal-backdrop">
         <div class="modal-card">
           <div class="modal-header">
             <div class="modal-title">${title}</div>
             <button class="btn" id="m-close">${this.t.close}</button>
+          </div>
+          <div class="level-preview-stage">
+            <canvas class="level-preview-canvas" id="level-hover-canvas" width="960" height="260"></canvas>
+            <div class="level-preview-caption" id="level-hover-caption">
+              ${isFr ? this.levelPreviewData.meta.frName : this.levelPreviewData.meta.enName}
+            </div>
           </div>
           <div class="level-grid">
             ${LEVEL_METAS.map((meta) => {
@@ -1599,12 +1615,84 @@ export class GameEngine {
       this.sound.playPencilClick();
       this.startRun('christmas', 0);
     });
+    this.levelPreviewCanvas = this.uiLayer.querySelector<HTMLCanvasElement>('#level-hover-canvas');
+    const captionEl = this.uiLayer.querySelector<HTMLElement>('#level-hover-caption');
+    this.renderLevelPreviewCanvas();
+
     this.uiLayer.querySelectorAll<HTMLElement>('[data-lvl]').forEach((card) => {
+      card.addEventListener('mouseenter', () => {
+        const idx = Number(card.dataset.lvl);
+        if (idx !== this.levelPreviewIdx) {
+          this.levelPreviewIdx = idx;
+          this.levelPreviewData = buildLevel(idx, this.saved.selectedHero);
+          if (captionEl && this.levelPreviewData) {
+            captionEl.textContent = isFr
+              ? this.levelPreviewData.meta.frName
+              : this.levelPreviewData.meta.enName;
+          }
+          this.renderLevelPreviewCanvas();
+        }
+      });
       card.addEventListener('click', () => {
         this.sound.playPencilClick();
         this.startRun('campaign', Number(card.dataset.lvl));
       });
     });
+  }
+
+  private renderLevelPreviewCanvas(): void {
+    const canvas = this.levelPreviewCanvas;
+    const lvl = this.levelPreviewData;
+    if (!canvas || !lvl) return;
+    const g = canvas.getContext('2d');
+    if (!g) return;
+
+    const w = canvas.width;
+    const h = canvas.height;
+    updateMovingPlatforms(lvl.platforms, this.time);
+
+    drawBackgroundGrid(g, w, h, this.time * 24, false, 0, {
+      top: lvl.meta.bgTop,
+      bottom: lvl.meta.bgBottom,
+    });
+
+    // Fit entire 2780x820 level cleanly into the 960x260 preview banner
+    const scaleX = w / lvl.worldWidth;
+    const scaleY = h / 740;
+    const scale = Math.min(scaleX, scaleY);
+    const offX = (w - lvl.worldWidth * scale) / 2;
+    const offY = (h - 740 * scale) / 2 + 8;
+
+    g.save();
+    g.translate(offX, offY);
+    g.scale(scale, scale);
+
+    drawLevelWorld(g, lvl, this.time, {
+      christmas: false,
+      xray: lvl.meta.id === 0,
+      levelScanImg: this.scans.level,
+      highestStep: 9,
+    });
+
+    for (const m of lvl.minions) {
+      drawMinion(g, m, this.time);
+    }
+
+    // Draw player at start and boss at summit
+    const heroPreview = createFighter('p1', this.saved.selectedHero, lvl.spawnP1.x, lvl.spawnP1.y, 1);
+    drawHero(g, heroPreview, this.time, { graphite: this.saved.useGraphiteSkin });
+
+    const bossPreview = createFighter(
+      'boss',
+      lvl.meta.bossHero,
+      lvl.bossSpawn.x,
+      lvl.bossSpawn.y,
+      -1,
+      { isShadowMirror: lvl.meta.bossIsShadow }
+    );
+    drawHero(g, bossPreview, this.time, { label: 'BOSS' });
+
+    g.restore();
   }
 
   private renderCharPreviewCanvases(): void {
