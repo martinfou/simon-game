@@ -1452,11 +1452,23 @@ export class GameEngine {
               `;
             }).join('')}
           </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,0.1);">
+            <button class="btn btn-primary" id="m-quick-duel">⚔️ ${this.t.duelTitle}</button>
+            <button class="btn btn-christmas" id="m-quick-xmas">🎄 ${this.t.christmasTitle}</button>
+          </div>
         </div>
       </div>
     `;
 
     this.uiLayer.querySelector('#m-close')?.addEventListener('click', () => this.closeModal());
+    this.uiLayer.querySelector('#m-quick-duel')?.addEventListener('click', () => {
+      this.sound.playPencilClick();
+      this.startRun('duel', 0);
+    });
+    this.uiLayer.querySelector('#m-quick-xmas')?.addEventListener('click', () => {
+      this.sound.playPencilClick();
+      this.startRun('christmas', 0);
+    });
     this.uiLayer.querySelectorAll<HTMLElement>('[data-lvl]').forEach((card) => {
       card.addEventListener('click', () => {
         this.sound.playPencilClick();
