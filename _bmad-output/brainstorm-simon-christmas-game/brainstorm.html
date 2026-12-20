@@ -1,0 +1,2039 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="neon">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Simon's Sketchbook → Christmas 2026 Game | Brainstorm Keepsake</title>
+<style>
+  /* =========================================================
+     THEME VARIABLES: 2023 PENCIL SKETCHBOOK vs 2026 NEON ARCADE
+     ========================================================= */
+  :root {
+    --font-display: ui-rounded, 'SF Pro Rounded', 'Trebuchet MS', 'Segoe UI', system-ui, sans-serif;
+    --font-sketch: 'Chalkboard SE', 'Marker Felt', 'Bradley Hand', 'Comic Sans MS', cursive, sans-serif;
+    --font-mono: ui-monospace, 'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace;
+    --radius-card: 16px;
+    --transition-theme: background-color 0.35s ease, color 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+  }
+
+  /* 2026 NEON ARCADE MODE (Default) */
+  [data-theme="neon"] {
+    --bg-page: #0b0e1a;
+    --bg-grid: rgba(56, 189, 248, 0.08);
+    --bg-grid-major: rgba(168, 85, 247, 0.14);
+    --bg-surface: rgba(18, 24, 44, 0.88);
+    --bg-surface-solid: #131930;
+    --bg-surface-hover: #1b2342;
+    --bg-paper-card: #161d36;
+    --bg-pill: rgba(255, 255, 255, 0.06);
+    --border-subtle: rgba(148, 163, 184, 0.18);
+    --border-strong: rgba(56, 189, 248, 0.45);
+    --text-primary: #f8fafc;
+    --text-secondary: #cbd5e1;
+    --text-muted: #94a3b8;
+
+    --accent-reaper: #c084fc;
+    --accent-reaper-glow: rgba(192, 132, 252, 0.38);
+    --accent-angel: #38bdf8;
+    --accent-angel-glow: rgba(56, 189, 248, 0.38);
+    --accent-flame: #fb923c;
+    --accent-flame-glow: rgba(251, 146, 60, 0.42);
+    --accent-gold: #facc15;
+    --accent-xmas: #f43f5e;
+    --accent-green: #34d399;
+
+    --shadow-card: 0 10px 28px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255,255,255,0.04) inset;
+    --sketch-stroke: #e2e8f0;
+    --sketch-fill: #1e293b;
+    --margin-line: rgba(244, 63, 94, 0.22);
+    --star-active: #facc15;
+  }
+
+  /* 2023 PENCIL SKETCHBOOK MODE */
+  [data-theme="pencil"] {
+    --bg-page: #f6f1e3;
+    --bg-grid: rgba(59, 130, 246, 0.12);
+    --bg-grid-major: rgba(59, 130, 246, 0.22);
+    --bg-surface: rgba(255, 253, 247, 0.92);
+    --bg-surface-solid: #fffdf7;
+    --bg-surface-hover: #fff9eb;
+    --bg-paper-card: #fffdf5;
+    --bg-pill: rgba(30, 41, 59, 0.06);
+    --border-subtle: rgba(45, 55, 72, 0.22);
+    --border-strong: rgba(30, 41, 59, 0.65);
+    --text-primary: #1e2430;
+    --text-secondary: #374151;
+    --text-muted: #64748b;
+
+    --accent-reaper: #6d28d9;
+    --accent-reaper-glow: rgba(109, 40, 217, 0.15);
+    --accent-angel: #0284c7;
+    --accent-angel-glow: rgba(2, 132, 199, 0.15);
+    --accent-flame: #d97706;
+    --accent-flame-glow: rgba(217, 119, 6, 0.15);
+    --accent-gold: #b45309;
+    --accent-xmas: #dc2626;
+    --accent-green: #059669;
+
+    --shadow-card: 4px 5px 0px rgba(30, 36, 48, 0.14);
+    --sketch-stroke: #262b36;
+    --sketch-fill: #f3ede0;
+    --margin-line: rgba(220, 38, 38, 0.28);
+    --star-active: #d97706;
+  }
+
+  /* =========================================================
+     BASE & GRAPH PAPER BACKGROUND
+     ========================================================= */
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: var(--font-display);
+    color: var(--text-primary);
+    background-color: var(--bg-page);
+    background-image:
+      linear-gradient(to right, var(--bg-grid) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--bg-grid) 1px, transparent 1px),
+      linear-gradient(to right, var(--bg-grid-major) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--bg-grid-major) 1px, transparent 1px);
+    background-size: 24px 24px, 24px 24px, 120px 120px, 120px 120px;
+    background-attachment: fixed;
+    min-height: 100vh;
+    line-height: 1.55;
+    transition: var(--transition-theme);
+    overflow-x: hidden;
+  }
+
+  /* Subtle notebook red margin line on wide screens */
+  body::before {
+    content: "";
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: clamp(18px, 4vw, 64px);
+    width: 2px;
+    background: var(--margin-line);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Boiling hand-drawn wobble animation */
+  @keyframes boil {
+    0%, 100% { transform: translate(0, 0) rotate(0deg); }
+    25% { transform: translate(0.6px, -0.5px) rotate(0.35deg); }
+    50% { transform: translate(-0.5px, 0.6px) rotate(-0.35deg); }
+    75% { transform: translate(0.5px, 0.4px) rotate(0.2deg); }
+  }
+  .boil-anim {
+    animation: boil 0.45s steps(1, end) infinite;
+  }
+  @keyframes floatY {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-6px); }
+  }
+  .float-anim { animation: floatY 3.2s ease-in-out infinite; }
+  @keyframes pulseGlow {
+    0%, 100% { filter: drop-shadow(0 0 6px var(--accent-angel-glow)); }
+    50% { filter: drop-shadow(0 0 14px var(--accent-reaper-glow)); }
+  }
+  @keyframes wavePulse {
+    0%, 100% { stroke-dashoffset: 0; }
+    100% { stroke-dashoffset: -48; }
+  }
+
+  /* Snowfall Canvas for EVENT mode */
+  #snow-canvas {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 999;
+    display: none;
+  }
+  body.event-xmas #snow-canvas {
+    display: block;
+  }
+  .santa-hat {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.8);
+    transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  body.event-xmas .santa-hat {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+
+  /* =========================================================
+     LAYOUT CONTAINER
+     ========================================================= */
+  .wrap {
+    position: relative;
+    z-index: 1;
+    max-width: 1220px;
+    margin: 0 auto;
+    padding: 20px 20px 96px;
+  }
+
+  /* =========================================================
+     TOP MODE BAR
+     ========================================================= */
+  .topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 18px;
+    margin-bottom: 24px;
+    background: var(--bg-surface);
+    backdrop-filter: blur(12px);
+    border: 1.5px solid var(--border-subtle);
+    border-radius: 999px;
+    box-shadow: var(--shadow-card);
+  }
+  .brand-stamp {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--text-secondary);
+  }
+  .brand-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent-angel), var(--accent-reaper));
+    box-shadow: 0 0 10px var(--accent-angel-glow);
+  }
+  .topbar-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .btn-pill {
+    appearance: none;
+    border: 1.5px solid var(--border-subtle);
+    background: var(--bg-pill);
+    color: var(--text-primary);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 7px 13px;
+    border-radius: 999px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: transform 0.15s ease, background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  .btn-pill:hover {
+    transform: translateY(-1px);
+    border-color: var(--border-strong);
+  }
+  .btn-pill.active-world {
+    background: linear-gradient(135deg, var(--accent-reaper), var(--accent-angel));
+    color: #fff;
+    border-color: transparent;
+    box-shadow: 0 0 16px var(--accent-angel-glow);
+  }
+  [data-theme="pencil"] .btn-pill.active-world {
+    background: #1e2430;
+    color: #fffdf5;
+    box-shadow: 2px 2px 0 rgba(0,0,0,0.2);
+  }
+  .btn-pill.active-xmas {
+    background: linear-gradient(135deg, #dc2626, #059669);
+    color: #fff;
+    border-color: #facc15;
+    box-shadow: 0 0 16px rgba(244, 63, 94, 0.45);
+  }
+  .btn-pill.star-counter-btn {
+    border-color: rgba(250, 204, 21, 0.45);
+  }
+
+  /* =========================================================
+     HERO: INTERACTIVE 2023 MAIN MENU + 3 HEROES + LEVEL SKETCH
+     ========================================================= */
+  .hero-stage {
+    position: relative;
+    background: var(--bg-surface);
+    border: 2px solid var(--border-strong);
+    border-radius: 26px;
+    padding: 32px 28px 0;
+    box-shadow: var(--shadow-card);
+    overflow: hidden;
+    margin-bottom: 28px;
+  }
+  [data-theme="pencil"] .hero-stage {
+    border-style: dashed;
+    border-width: 2.5px;
+  }
+  .hero-top-meta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+  .hero-badge {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: var(--bg-pill);
+    border: 1px solid var(--border-subtle);
+    color: var(--accent-angel);
+  }
+  .hero-goal {
+    max-width: 780px;
+    margin: 0 auto 24px;
+    text-align: center;
+    color: var(--text-secondary);
+    font-size: 15px;
+  }
+
+  /* Faithful Interactive Main Menu Mockup */
+  .simon-menu-frame {
+    max-width: 680px;
+    margin: 0 auto 26px;
+    padding: 22px 20px 18px;
+    border: 2.5px solid var(--sketch-stroke);
+    border-radius: 22px;
+    background: var(--bg-paper-card);
+    position: relative;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.22);
+  }
+  [data-theme="neon"] .simon-menu-frame {
+    box-shadow: 0 0 28px rgba(56, 189, 248, 0.15), 0 0 0 1px rgba(192, 132, 252, 0.25);
+  }
+  .blank-oval-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-bottom: 16px;
+  }
+  .blank-oval-label {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+  }
+  .blank-oval-input {
+    width: min(100%, 480px);
+    text-align: center;
+    font-family: var(--font-sketch);
+    font-size: clamp(20px, 3.2vw, 30px);
+    font-weight: 800;
+    color: var(--text-primary);
+    background: transparent;
+    border: 3px solid var(--sketch-stroke);
+    border-radius: 999px;
+    padding: 10px 24px;
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
+  }
+  .blank-oval-input:focus {
+    border-color: var(--accent-angel);
+    box-shadow: 0 0 0 4px var(--accent-angel-glow);
+    transform: scale(1.01);
+  }
+  .menu-buttons-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+  }
+  .menu-sketch-btn {
+    font-family: var(--font-sketch);
+    font-weight: 800;
+    font-size: 16px;
+    letter-spacing: 0.06em;
+    padding: 9px 22px;
+    border: 2.5px solid var(--sketch-stroke);
+    border-radius: 12px;
+    background: var(--bg-pill);
+    color: var(--text-primary);
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.2s ease, background 0.2s ease;
+  }
+  .menu-sketch-btn:hover { transform: translateY(-2px) rotate(-1deg); }
+  .menu-sketch-btn.play-btn {
+    background: linear-gradient(135deg, var(--accent-angel), var(--accent-reaper));
+    color: #fff;
+    border-color: transparent;
+    box-shadow: 0 0 20px var(--accent-angel-glow);
+  }
+  [data-theme="pencil"] .menu-sketch-btn.play-btn {
+    background: #1e2430;
+    color: #fffdf5;
+    box-shadow: 3px 3px 0 rgba(0,0,0,0.22);
+  }
+  .menu-sketch-btn.event-btn {
+    border-color: var(--accent-xmas);
+    color: var(--accent-xmas);
+    transform: rotate(1.8deg);
+  }
+  .menu-sketch-btn.event-btn:hover {
+    background: var(--accent-xmas);
+    color: #fff;
+    box-shadow: 0 0 18px rgba(244, 63, 94, 0.45);
+  }
+  .menu-icon-btn {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    border: 2.5px solid var(--sketch-stroke);
+    background: var(--bg-pill);
+    color: var(--text-primary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 17px;
+    transition: transform 0.2s ease;
+  }
+  .menu-icon-btn:hover { transform: rotate(22deg) scale(1.08); }
+  .easter-toast {
+    margin-top: 10px;
+    text-align: center;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: var(--accent-gold);
+    min-height: 18px;
+  }
+
+  /* Hero Showcase Grid: 3 Blocky Characters + Level Staircase */
+  .hero-gallery {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr) 1.35fr;
+    gap: 14px;
+    align-items: stretch;
+    margin-bottom: 24px;
+  }
+  @media (max-width: 900px) {
+    .hero-gallery { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 560px) {
+    .hero-gallery { grid-template-columns: 1fr; }
+  }
+  .char-card {
+    background: var(--bg-paper-card);
+    border: 1.5px solid var(--border-subtle);
+    border-radius: 18px;
+    padding: 14px 12px 12px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  .char-card:hover { transform: translateY(-4px); }
+  .char-card[data-hero="reaper"]:hover { border-color: var(--accent-reaper); box-shadow: 0 0 22px var(--accent-reaper-glow); }
+  .char-card[data-hero="angel"]:hover { border-color: var(--accent-angel); box-shadow: 0 0 22px var(--accent-angel-glow); }
+  .char-card[data-hero="flame"]:hover { border-color: var(--accent-flame); box-shadow: 0 0 22px var(--accent-flame-glow); }
+  .char-card[data-hero="level"]:hover { border-color: var(--accent-green); box-shadow: 0 0 22px rgba(52, 211, 153, 0.28); }
+  .char-card svg { width: 100%; max-width: 155px; height: 115px; overflow: visible; }
+  .char-card[data-hero="level"] svg { max-width: 240px; }
+  .char-name {
+    font-family: var(--font-sketch);
+    font-size: 15px;
+    font-weight: 800;
+    margin: 6px 0 2px;
+  }
+  .char-role {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--text-muted);
+  }
+
+  /* Playable Dotted Grass Strip at bottom of hero */
+  .dotted-grass-strip {
+    margin: 0 -28px;
+    padding: 10px 28px;
+    border-top: 3px dashed var(--sketch-stroke);
+    background: repeating-linear-gradient(
+      90deg,
+      rgba(52, 211, 153, 0.1) 0px,
+      rgba(52, 211, 153, 0.1) 12px,
+      transparent 12px,
+      transparent 24px
+    );
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--text-secondary);
+  }
+  .stat-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .stat-chip {
+    padding: 4px 10px;
+    border-radius: 8px;
+    background: var(--bg-pill);
+    border: 1px solid var(--border-subtle);
+    font-weight: 700;
+  }
+
+  /* =========================================================
+     STICKY EXPLORATION / FILTER DECK
+     ========================================================= */
+  .control-deck {
+    position: sticky;
+    top: 12px;
+    z-index: 50;
+    background: var(--bg-surface);
+    backdrop-filter: blur(14px);
+    border: 1.5px solid var(--border-subtle);
+    border-radius: 18px;
+    padding: 14px 16px;
+    margin-bottom: 30px;
+    box-shadow: var(--shadow-card);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .control-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .search-box {
+    flex: 1 1 240px;
+    position: relative;
+  }
+  .search-input {
+    width: 100%;
+    padding: 9px 34px 9px 14px;
+    border-radius: 12px;
+    border: 1.5px solid var(--border-subtle);
+    background: var(--bg-paper-card);
+    color: var(--text-primary);
+    font-family: var(--font-display);
+    font-size: 14px;
+    outline: none;
+  }
+  .search-input:focus {
+    border-color: var(--accent-angel);
+    box-shadow: 0 0 0 3px var(--accent-angel-glow);
+  }
+  .search-clear {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    font-size: 15px;
+    display: none;
+  }
+  .filter-pill {
+    appearance: none;
+    border: 1.5px solid var(--border-subtle);
+    background: var(--bg-pill);
+    color: var(--text-secondary);
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 6px 11px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .filter-pill:hover {
+    border-color: var(--border-strong);
+    color: var(--text-primary);
+  }
+  .filter-pill.active {
+    background: var(--text-primary);
+    color: var(--bg-page);
+    border-color: var(--text-primary);
+  }
+  .tag-pill {
+    appearance: none;
+    border: 1px dashed var(--border-subtle);
+    background: transparent;
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    padding: 4px 9px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .tag-pill:hover, .tag-pill.active {
+    border-style: solid;
+    border-color: var(--accent-angel);
+    color: var(--accent-angel);
+    background: var(--accent-angel-glow);
+  }
+  .results-readout {
+    margin-left: auto;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: var(--text-muted);
+  }
+
+  /* =========================================================
+     TECHNIQUE SECTIONS — 4 DISTINCT VISUAL TREATMENTS
+     ========================================================= */
+  .tech-section {
+    margin-bottom: 54px;
+    scroll-margin-top: 135px;
+  }
+  .tech-section.hidden-section { display: none; }
+
+  .section-banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 14px;
+    padding-bottom: 14px;
+    margin-bottom: 20px;
+    border-bottom: 2px solid var(--border-subtle);
+  }
+  .section-kicker {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    margin-bottom: 4px;
+    display: inline-block;
+  }
+  .section-title {
+    margin: 0;
+    font-size: clamp(22px, 3vw, 30px);
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+  }
+  .section-subtitle {
+    margin: 5px 0 0;
+    font-size: 14px;
+    color: var(--text-muted);
+    max-width: 680px;
+  }
+  .section-count-badge {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 800;
+    padding: 6px 12px;
+    border-radius: 10px;
+    background: var(--bg-pill);
+    border: 1px solid var(--border-subtle);
+    white-space: nowrap;
+  }
+
+  /* Shared Idea Card Essentials */
+  .ideas-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+    gap: 16px;
+  }
+  .idea-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 18px 18px 16px;
+    border-radius: var(--radius-card);
+    background: var(--bg-paper-card);
+    border: 1.5px solid var(--border-subtle);
+    box-shadow: var(--shadow-card);
+    transition: transform 0.18s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  .idea-card:hover {
+    transform: translateY(-3px);
+  }
+  .idea-card.starred {
+    border-color: var(--star-active) !important;
+    box-shadow: 0 0 0 1px var(--star-active), var(--shadow-card);
+  }
+  .idea-card.hidden-card { display: none; }
+
+  .card-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .idea-num {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 800;
+    color: var(--text-muted);
+    opacity: 0.85;
+  }
+  .star-btn {
+    appearance: none;
+    background: none;
+    border: none;
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+    color: var(--text-muted);
+    padding: 2px 4px;
+    border-radius: 6px;
+    transition: transform 0.15s ease, color 0.15s ease;
+  }
+  .star-btn:hover { transform: scale(1.22); color: var(--star-active); }
+  .star-btn.is-starred { color: var(--star-active); }
+
+  .idea-title {
+    margin: 0;
+    font-size: 15.5px;
+    font-weight: 800;
+    line-height: 1.3;
+    color: var(--text-primary);
+  }
+  .idea-body {
+    margin: 0;
+    font-size: 13.5px;
+    color: var(--text-secondary);
+    line-height: 1.52;
+  }
+
+  /* ---------------------------------------------------------
+     TECHNIQUE 1: INNER CHILD CONFERENCE (Notebook Sketch Cards)
+     --------------------------------------------------------- */
+  .tech-inner .section-kicker { color: var(--accent-reaper); }
+  .tech-inner .section-title { font-family: var(--font-sketch); }
+  .tech-inner .idea-card {
+    border-radius: 6px 18px 8px 16px;
+    border-left: 4px solid var(--accent-reaper);
+    background-image: linear-gradient(to bottom, transparent 27px, var(--bg-grid) 28px);
+    background-size: 100% 28px;
+  }
+  .tech-inner .idea-card::before {
+    content: "";
+    position: absolute;
+    top: -6px;
+    left: 22px;
+    width: 44px;
+    height: 11px;
+    background: rgba(250, 204, 21, 0.35);
+    border-radius: 2px;
+    transform: rotate(-2deg);
+    pointer-events: none;
+  }
+  .tech-inner .idea-title {
+    font-family: var(--font-sketch);
+    font-size: 16.5px;
+  }
+
+  /* ---------------------------------------------------------
+     TECHNIQUE 2: CONCEPT BLENDING (Arcade Mashup Cartridges)
+     --------------------------------------------------------- */
+  .tech-blend .section-kicker { color: var(--accent-angel); }
+  .tech-blend .idea-card {
+    border-top: 4px solid var(--accent-angel);
+    border-radius: 14px;
+    padding-top: 15px;
+  }
+  .blend-formula {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px;
+    margin: 2px 0 4px;
+  }
+  .blend-chip {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: rgba(56, 189, 248, 0.14);
+    color: var(--accent-angel);
+    border: 1px solid rgba(56, 189, 248, 0.28);
+  }
+  .blend-chip.chip-b {
+    background: rgba(192, 132, 252, 0.14);
+    color: var(--accent-reaper);
+    border-color: rgba(192, 132, 252, 0.28);
+  }
+  .blend-plus {
+    font-family: var(--font-mono);
+    font-weight: 800;
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  /* ---------------------------------------------------------
+     TECHNIQUE 3: CRANK THE DIAL TO 11 (Studio Overdrive Rack)
+     --------------------------------------------------------- */
+  .tech-dial .section-kicker { color: var(--accent-flame); }
+  .dial-overdrive-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 16px;
+    margin-bottom: 18px;
+    border-radius: 14px;
+    background: linear-gradient(90deg, rgba(251, 146, 60, 0.14), rgba(244, 63, 94, 0.12));
+    border: 1.5px solid rgba(251, 146, 60, 0.4);
+  }
+  .dial-meter-track {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+  }
+  .dial-pip {
+    width: 14px;
+    height: 18px;
+    border-radius: 3px;
+    background: var(--accent-flame);
+    opacity: 0.35;
+    transition: opacity 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .dial-pip.lit { opacity: 1; }
+  .dial-pip.pip-11 {
+    background: var(--accent-xmas);
+    width: 20px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 900;
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  body.overdrive-11 .tech-dial .idea-card {
+    border-color: var(--accent-flame);
+    box-shadow: 0 0 22px var(--accent-flame-glow);
+  }
+  body.overdrive-11 .dial-pip.pip-11 {
+    box-shadow: 0 0 14px rgba(244, 63, 94, 0.85);
+    transform: scale(1.15);
+  }
+  .tech-dial .idea-card {
+    border-left: 4px solid var(--accent-flame);
+  }
+  .dial-header-row {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+  }
+  .mini-dial-svg {
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+  }
+
+  /* ---------------------------------------------------------
+     TECHNIQUE 4: SHIP IN 60 MINUTES (Tactical Blueprint + 5-Day Timeline)
+     --------------------------------------------------------- */
+  .tech-ship .section-kicker { color: var(--accent-green); }
+  .sprint-timeline {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 10px;
+    margin-bottom: 22px;
+    padding: 16px;
+    border-radius: 16px;
+    background: var(--bg-surface);
+    border: 1.5px solid rgba(52, 211, 153, 0.35);
+  }
+  @media (max-width: 860px) {
+    .sprint-timeline { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 520px) {
+    .sprint-timeline { grid-template-columns: 1fr; }
+  }
+  .sprint-day {
+    position: relative;
+    padding: 12px;
+    border-radius: 12px;
+    background: var(--bg-paper-card);
+    border: 1px dashed rgba(52, 211, 153, 0.45);
+  }
+  .sprint-day.day-5 {
+    border-style: solid;
+    border-color: var(--accent-gold);
+    background: linear-gradient(145deg, var(--bg-paper-card), rgba(250, 204, 21, 0.1));
+  }
+  .sprint-day-num {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--accent-green);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 4px;
+  }
+  .sprint-day.day-5 .sprint-day-num { color: var(--accent-gold); }
+  .sprint-day-text {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--text-primary);
+    line-height: 1.35;
+  }
+  .tech-ship .idea-card {
+    border-radius: 10px;
+    border-top: 2px dashed var(--accent-green);
+    border-bottom: 2px dashed var(--accent-green);
+  }
+  .ship-badge {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 800;
+    color: var(--accent-green);
+    background: rgba(52, 211, 153, 0.12);
+    border: 1px solid rgba(52, 211, 153, 0.3);
+    padding: 2px 7px;
+    border-radius: 5px;
+    display: inline-block;
+  }
+
+  /* =========================================================
+     DRAMATIC CLIMAX: SYNTHESIS INSIGHTS
+     ========================================================= */
+  .climax-section {
+    position: relative;
+    margin-top: 64px;
+    padding: 36px 28px 34px;
+    border-radius: 26px;
+    background:
+      radial-gradient(circle at 12% 10%, rgba(192, 132, 252, 0.18), transparent 42%),
+      radial-gradient(circle at 88% 15%, rgba(56, 189, 248, 0.18), transparent 44%),
+      radial-gradient(circle at 50% 95%, rgba(251, 146, 60, 0.15), transparent 50%),
+      var(--bg-surface-solid);
+    border: 2px solid var(--accent-gold);
+    box-shadow: 0 20px 55px rgba(0, 0, 0, 0.45), 0 0 36px rgba(250, 204, 21, 0.16);
+    scroll-margin-top: 120px;
+  }
+  [data-theme="pencil"] .climax-section {
+    box-shadow: 8px 8px 0 rgba(30, 36, 48, 0.18);
+  }
+  .climax-header {
+    text-align: center;
+    max-width: 720px;
+    margin: 0 auto 28px;
+  }
+  .climax-kicker {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    padding: 5px 14px;
+    border-radius: 999px;
+    background: rgba(250, 204, 21, 0.18);
+    color: var(--accent-gold);
+    border: 1px solid rgba(250, 204, 21, 0.45);
+    margin-bottom: 10px;
+  }
+  .climax-title {
+    margin: 0 0 8px;
+    font-family: var(--font-sketch);
+    font-size: clamp(26px, 4vw, 38px);
+    line-height: 1.12;
+  }
+  .climax-sub {
+    margin: 0;
+    font-size: 15px;
+    color: var(--text-secondary);
+  }
+  .insights-stack {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+    gap: 18px;
+  }
+  .insight-card {
+    position: relative;
+    padding: 22px 20px 20px;
+    border-radius: 18px;
+    background: var(--bg-paper-card);
+    border: 1.5px solid var(--border-strong);
+    box-shadow: var(--shadow-card);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .insight-card.mvp-finale {
+    grid-column: 1 / -1;
+    border-color: var(--accent-gold);
+    background: linear-gradient(135deg, var(--bg-paper-card), rgba(250, 204, 21, 0.08));
+  }
+  .insight-num {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 900;
+    color: var(--accent-gold);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+  .insight-title {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 800;
+    line-height: 1.25;
+  }
+  .insight-body {
+    margin: 0;
+    font-size: 14.5px;
+    color: var(--text-secondary);
+    line-height: 1.6;
+  }
+
+  /* Shortlist Export Footer Box */
+  .shortlist-panel {
+    margin-top: 32px;
+    padding: 20px 22px;
+    border-radius: 18px;
+    background: var(--bg-surface);
+    border: 1.5px dashed var(--border-strong);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+  }
+  .shortlist-panel h3 {
+    margin: 0 0 4px;
+    font-size: 16px;
+  }
+  .shortlist-panel p {
+    margin: 0;
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+  .footer-signoff {
+    margin-top: 42px;
+    text-align: center;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .empty-state {
+    display: none;
+    text-align: center;
+    padding: 48px 20px;
+    border-radius: 18px;
+    background: var(--bg-surface);
+    border: 1.5px dashed var(--border-subtle);
+    color: var(--text-muted);
+    margin-bottom: 32px;
+  }
+  .empty-state.visible { display: block; }
+</style>
+</head>
+<body>
+<canvas id="snow-canvas"></canvas>
+
+<div class="wrap">
+  <!-- TOP UTILITY BAR -->
+  <header class="topbar">
+    <div class="brand-stamp">
+      <span class="brand-dot"></span>
+      <span>SIMON (2023 SKETCHES) &rarr; CHRISTMAS 2026 WEB GAME</span>
+    </div>
+    <div class="topbar-controls">
+      <button id="theme-toggle" class="btn-pill active-world" title="Flip between 2023 Pencil Sketchbook and 2026 Neon Arcade">
+        <span id="theme-icon">&#9889;</span>
+        <span id="theme-label">2026 NEON WORLD</span>
+      </button>
+      <button id="xmas-toggle" class="btn-pill" title="Trigger the secret Christmas 2026 EVENT overlay">
+        <span>&#10052;</span>
+        <span>EVENT: XMAS</span>
+      </button>
+      <button id="star-jump-btn" class="btn-pill star-counter-btn" title="Show only your starred shortlist">
+        <span>&#9733;</span>
+        <span id="star-count-label">0 Shortlisted</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- HERO STAGE: SIMON'S 2023 MAIN MENU + 3 HEROES + LEVEL SKETCH -->
+  <section class="hero-stage" aria-label="Session Overview and Interactive Sketchbook">
+    <div class="hero-top-meta">
+      <span class="hero-badge">Brainstorm Keepsake &middot; Dec 19, 2026</span>
+      <span class="hero-badge" style="color: var(--accent-flame);">For Simon (Age 16) &middot; From His Age 10-12 Drawings</span>
+    </div>
+
+    <!-- Faithful Interactive Main Menu Mockup -->
+    <div class="simon-menu-frame">
+      <div class="blank-oval-wrap">
+        <span class="blank-oval-label">Simon's Blank Main Menu Oval (Click to Edit &amp; Auto-Save)</span>
+        <input
+          id="title-oval"
+          class="blank-oval-input"
+          type="text"
+          value="SIMON'S SKETCHBOOK (2023)"
+          aria-label="Editable Game Title Oval"
+        />
+      </div>
+      <div class="menu-buttons-row">
+        <button id="menu-play-btn" class="menu-sketch-btn play-btn">&#9654; PLAY</button>
+        <button id="menu-event-btn" class="menu-sketch-btn event-btn">&#9733; EVENT</button>
+        <button id="menu-avatar-btn" class="menu-icon-btn" title="Character Locker — Click to cycle heroes">&#128100;</button>
+        <button id="menu-gear-btn" class="menu-icon-btn" title="Settings Gear — Try clicking 5 times!">&#9881;</button>
+      </div>
+      <div id="easter-toast" class="easter-toast">Tip: Click PLAY to jump to the ideas, EVENT for Christmas snow, or click the Gear 5&times;...</div>
+    </div>
+
+    <p class="hero-goal">
+      <strong>Mission:</strong> Create a fun, playable web-based game as a Christmas surprise for 16-year-old son Simon, bringing his 3 hand-drawn game sketches from age 10-12 to life &mdash; main menu with PLAY / EVENT / settings / avatar, stepped cliff &amp; chasm level layout, and 3 blocky characters: crowned scythe reaper, winged haloed spear angel, and flame/particle elemental.
+    </p>
+
+    <!-- Playful Hand-Drawn SVG Illustrations -->
+    <div class="hero-gallery">
+      <!-- 1. CROWNED REAPER -->
+      <div class="char-card" data-hero="reaper" data-filter-tag="reaper" title="Click to filter Crowned Reaper ideas">
+        <svg viewBox="0 0 160 130" class="boil-anim" aria-label="Crowned Scythe Reaper Sketch">
+          <!-- Floating Crown -->
+          <g class="float-anim">
+            <polygon points="58,24 64,12 72,20 80,10 88,20 96,12 102,24" fill="var(--accent-gold)" stroke="var(--sketch-stroke)" stroke-width="2.5" stroke-linejoin="round"/>
+          </g>
+          <!-- Secret Santa Hat (EVENT mode) -->
+          <g class="santa-hat">
+            <path d="M58,24 Q78,-2 106,18 L98,25 Z" fill="#dc2626" stroke="var(--sketch-stroke)" stroke-width="2"/>
+            <circle cx="107" cy="18" r="5" fill="#fff" stroke="var(--sketch-stroke)" stroke-width="1.5"/>
+            <rect x="56" y="21" width="46" height="6" rx="3" fill="#fff" stroke="var(--sketch-stroke)" stroke-width="1.5"/>
+          </g>
+          <!-- Blocky Head -->
+          <rect x="60" y="32" width="40" height="34" rx="4" fill="var(--bg-surface-solid)" stroke="var(--accent-reaper)" stroke-width="3"/>
+          <rect x="69" y="44" width="7" height="7" fill="var(--accent-reaper)"/>
+          <rect x="84" y="44" width="7" height="7" fill="var(--accent-reaper)"/>
+          <!-- Blocky Torso -->
+          <rect x="56" y="68" width="48" height="42" rx="4" fill="var(--bg-surface-solid)" stroke="var(--sketch-stroke)" stroke-width="2.8"/>
+          <!-- Legs -->
+          <rect x="62" y="110" width="14" height="14" rx="2" fill="var(--sketch-stroke)"/>
+          <rect x="84" y="110" width="14" height="14" rx="2" fill="var(--sketch-stroke)"/>
+          <!-- Curved Scythe -->
+          <line x1="114" y1="28" x2="110" y2="118" stroke="var(--sketch-stroke)" stroke-width="4" stroke-linecap="round"/>
+          <path d="M114,28 C142,24 150,48 134,64 C138,48 128,38 112,38 Z" fill="var(--accent-reaper)" stroke="var(--sketch-stroke)" stroke-width="2.2"/>
+        </svg>
+        <div>
+          <div class="char-name" style="color: var(--accent-reaper);">Crowned Reaper</div>
+          <div class="char-role">Scythe Hook &middot; Soul Dash &middot; Boss King</div>
+        </div>
+      </div>
+
+      <!-- 2. WINGED ANGEL -->
+      <div class="char-card" data-hero="angel" data-filter-tag="angel" title="Click to filter Winged Angel ideas">
+        <svg viewBox="0 0 160 130" class="boil-anim" aria-label="Winged Haloed Spear Angel Sketch">
+          <!-- Split Floating Halo -->
+          <g class="float-anim">
+            <path d="M56,22 A24,7 0 0,1 75,16" fill="none" stroke="var(--accent-gold)" stroke-width="3.5" stroke-linecap="round"/>
+            <path d="M85,16 A24,7 0 0,1 104,22" fill="none" stroke="var(--accent-gold)" stroke-width="3.5" stroke-linecap="round"/>
+          </g>
+          <!-- Secret Santa Hat -->
+          <g class="santa-hat">
+            <path d="M58,28 Q80,4 104,22 L96,29 Z" fill="#dc2626" stroke="var(--sketch-stroke)" stroke-width="2"/>
+            <circle cx="105" cy="22" r="5" fill="#fff" stroke="var(--sketch-stroke)" stroke-width="1.5"/>
+          </g>
+          <!-- Geometric Wings -->
+          <polygon points="56,74 16,52 24,78 14,94 56,96" fill="rgba(56,189,248,0.22)" stroke="var(--accent-angel)" stroke-width="2.5" stroke-linejoin="round"/>
+          <polygon points="104,74 144,52 136,78 146,94 104,96" fill="rgba(56,189,248,0.22)" stroke="var(--accent-angel)" stroke-width="2.5" stroke-linejoin="round"/>
+          <!-- Blocky Head -->
+          <rect x="62" y="32" width="36" height="32" rx="4" fill="var(--bg-surface-solid)" stroke="var(--accent-angel)" stroke-width="3"/>
+          <rect x="70" y="44" width="6" height="6" fill="var(--accent-angel)"/>
+          <rect x="84" y="44" width="6" height="6" fill="var(--accent-angel)"/>
+          <!-- Blocky Body -->
+          <rect x="58" y="66" width="44" height="42" rx="4" fill="var(--bg-surface-solid)" stroke="var(--sketch-stroke)" stroke-width="2.8"/>
+          <rect x="64" y="108" width="12" height="14" rx="2" fill="var(--sketch-stroke)"/>
+          <rect x="84" y="108" width="12" height="14" rx="2" fill="var(--sketch-stroke)"/>
+          <!-- Sparking Triangle Spear -->
+          <line x1="122" y1="30" x2="122" y2="118" stroke="var(--sketch-stroke)" stroke-width="3.5" stroke-linecap="round"/>
+          <polygon points="122,12 112,32 132,32" fill="var(--accent-angel)" stroke="var(--sketch-stroke)" stroke-width="2"/>
+          <path d="M108,16 L114,20 M136,16 L130,20 M122,5 L122,10" stroke="var(--accent-gold)" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>
+        <div>
+          <div class="char-name" style="color: var(--accent-angel);">Winged Angel</div>
+          <div class="char-role">Split Halo &middot; Glide &middot; Sky-Beam Spear</div>
+        </div>
+      </div>
+
+      <!-- 3. FLAME GLITCH -->
+      <div class="char-card" data-hero="flame" data-filter-tag="flame" title="Click to filter Flame Glitch ideas">
+        <svg viewBox="0 0 160 130" class="boil-anim" aria-label="Flame Particle Elemental Sketch">
+          <!-- Orbiting Floating Pixel Squares -->
+          <g class="float-anim">
+            <rect x="26" y="42" width="10" height="10" fill="var(--accent-flame)" stroke="var(--sketch-stroke)" stroke-width="1.6"/>
+            <rect x="34" y="76" width="8" height="8" fill="var(--accent-gold)" stroke="var(--sketch-stroke)" stroke-width="1.6"/>
+            <rect x="122" y="38" width="11" height="11" fill="var(--accent-flame)" stroke="var(--sketch-stroke)" stroke-width="1.6"/>
+            <rect x="116" y="72" width="9" height="9" fill="var(--accent-xmas)" stroke="var(--sketch-stroke)" stroke-width="1.6"/>
+            <rect x="44" y="24" width="7" height="7" fill="var(--accent-gold)"/>
+          </g>
+          <!-- Flame Crest -->
+          <path d="M62,36 L68,14 L78,28 L86,10 L96,30 L102,20 L100,36 Z" fill="var(--accent-flame)" stroke="var(--sketch-stroke)" stroke-width="2.2" stroke-linejoin="round"/>
+          <!-- Secret Santa Hat -->
+          <g class="santa-hat">
+            <path d="M60,34 Q82,10 106,28 L98,35 Z" fill="#dc2626" stroke="var(--sketch-stroke)" stroke-width="2"/>
+            <circle cx="107" cy="28" r="5" fill="#fff" stroke="var(--sketch-stroke)" stroke-width="1.5"/>
+          </g>
+          <!-- Blocky Head -->
+          <rect x="60" y="36" width="40" height="32" rx="4" fill="var(--bg-surface-solid)" stroke="var(--accent-flame)" stroke-width="3"/>
+          <polygon points="68,48 77,51 68,55" fill="var(--accent-gold)"/>
+          <polygon points="92,48 83,51 92,55" fill="var(--accent-gold)"/>
+          <!-- Blocky Torso -->
+          <rect x="58" y="70" width="44" height="38" rx="4" fill="var(--bg-surface-solid)" stroke="var(--sketch-stroke)" stroke-width="2.8"/>
+          <rect x="64" y="108" width="12" height="14" rx="2" fill="var(--accent-flame)" stroke="var(--sketch-stroke)" stroke-width="2"/>
+          <rect x="84" y="108" width="12" height="14" rx="2" fill="var(--accent-flame)" stroke="var(--sketch-stroke)" stroke-width="2"/>
+        </svg>
+        <div>
+          <div class="char-name" style="color: var(--accent-flame);">Flame Glitch</div>
+          <div class="char-role">Pixel Phase &middot; Living Ammo &middot; Speedster</div>
+        </div>
+      </div>
+
+      <!-- 4. STEPPED CLIFF, CHASM & WAVY RAIL -->
+      <div class="char-card" data-hero="level" data-filter-tag="level" title="Click to filter Staircase, Chasm &amp; Wavy Rail ideas">
+        <svg viewBox="0 0 250 130" aria-label="Stepped Cliff Chasm and Wavy Lightning Rail">
+          <!-- 10 Perspective Shrinking Stairs -->
+          <path d="M10,116 L24,116 L24,107 L38,107 L38,99 L51,99 L51,91 L63,91 L63,84 L74,84 L74,77 L84,77 L84,71 L93,71 L93,65 L102,65 L102,116 Z"
+                fill="rgba(192,132,252,0.16)" stroke="var(--sketch-stroke)" stroke-width="2.6" stroke-linejoin="round"/>
+          <!-- Chasm Label -->
+          <text x="115" y="114" font-family="monospace" font-size="9" fill="var(--text-muted)">CHASM</text>
+          <!-- Curved Cliff Overhang Platform -->
+          <path d="M158,64 L240,64 L240,116 L176,116 C172,95 162,84 152,74 C149,69 152,64 158,64 Z"
+                fill="rgba(52,211,153,0.18)" stroke="var(--sketch-stroke)" stroke-width="2.6" stroke-linejoin="round"/>
+          <!-- Wavy Lightning / Wind Rail bridging chasm -->
+          <path d="M98,60 Q114,38 128,56 T158,52 T190,42"
+                fill="none" stroke="var(--accent-angel)" stroke-width="3.5" stroke-linecap="round"
+                stroke-dasharray="10 6" style="animation: wavePulse 1.6s linear infinite;"/>
+          <!-- Summit Obby Flag -->
+          <line x1="216" y1="64" x2="216" y2="32" stroke="var(--sketch-stroke)" stroke-width="2.5"/>
+          <polygon points="216,32 238,40 216,48" fill="var(--accent-gold)" stroke="var(--sketch-stroke)" stroke-width="1.8"/>
+        </svg>
+        <div>
+          <div class="char-name" style="color: var(--accent-green);">The Level Sketch</div>
+          <div class="char-role">10 Stairs &middot; Chasm &middot; Wavy Rail &middot; Cliff Arena</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Playable Dotted Grass Strip -->
+    <div class="dotted-grass-strip">
+      <span>&#127793; Playable Dotted Grass Strip &middot; Click any hero card above to filter its ideas</span>
+      <div class="stat-chips">
+        <span class="stat-chip">108 Ideas</span>
+        <span class="stat-chip">4 Techniques</span>
+        <span class="stat-chip">5 Breakthrough Insights</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- STICKY EXPLORATION & FILTER DECK -->
+  <nav class="control-deck" aria-label="Search and Filter Ideas">
+    <div class="control-row">
+      <div class="search-box">
+        <input id="search-input" class="search-input" type="search" placeholder="Search all 108 ideas &amp; 5 insights (e.g. scythe, halo, snow, Celeste, Gamepad, 2023)..." />
+        <button id="search-clear" class="search-clear" title="Clear search">&times;</button>
+      </div>
+      <span id="results-readout" class="results-readout">Showing 108 of 108 ideas</span>
+    </div>
+    <div class="control-row" id="tech-filter-row">
+      <button class="filter-pill active" data-tech="all">All (108)</button>
+      <button class="filter-pill" data-tech="inner">1. Inner Child (28)</button>
+      <button class="filter-pill" data-tech="blend">2. Concept Blending (27)</button>
+      <button class="filter-pill" data-tech="dial">3. Dial to 11 (27)</button>
+      <button class="filter-pill" data-tech="ship">4. Ship in 60 Min (26)</button>
+      <button class="filter-pill" data-tech="starred">&#9733; Shortlist (<span id="pill-star-count">0</span>)</button>
+      <a href="#synthesis-climax" class="filter-pill" style="text-decoration:none; border-color: var(--accent-gold); color: var(--accent-gold);">&#10024; Jump to Synthesis</a>
+    </div>
+    <div class="control-row" id="tag-filter-row">
+      <span style="font-family:var(--font-mono); font-size:11px; color:var(--text-muted);">Quick Lenses:</span>
+      <button class="tag-pill" data-tag="reaper">Reaper &amp; Scythe</button>
+      <button class="tag-pill" data-tag="angel">Angel &amp; Halo</button>
+      <button class="tag-pill" data-tag="flame">Flame Glitch</button>
+      <button class="tag-pill" data-tag="level">Stairs / Chasm / Rail</button>
+      <button class="tag-pill" data-tag="menu">Main Menu &amp; EVENT</button>
+      <button class="tag-pill" data-tag="christmas">Christmas &amp; 2023 Reveal</button>
+      <button class="tag-pill" data-tag="multi">Co-op / 1v1 / Ghost</button>
+    </div>
+  </nav>
+
+  <div id="empty-state" class="empty-state">
+    <p style="font-size:16px; margin:0 0 10px;">No ideas match your current filter.</p>
+    <button id="reset-filters-btn" class="btn-pill">Reset All Filters</button>
+  </div>
+
+  <!-- =========================================================
+       TECHNIQUE 1: INNER CHILD CONFERENCE
+       ========================================================= -->
+  <section id="sec-inner" class="tech-section tech-inner" data-tech-section="inner">
+    <div class="section-banner">
+      <div>
+        <span class="section-kicker">Technique 01 &middot; Introspective Delight</span>
+        <h2 class="section-title">Inner Child Conference</h2>
+        <p class="section-subtitle">Sitting down with 10-year-old Simon's sketchbook &mdash; turning every doodle, floating crown, split halo, blank oval, and squiggly line into pure playable magic.</p>
+      </div>
+      <span class="section-count-badge" data-count-for="inner">28 ideas</span>
+    </div>
+    <div class="ideas-grid" id="grid-inner"></div>
+  </section>
+
+  <!-- =========================================================
+       TECHNIQUE 2: CONCEPT BLENDING
+       ========================================================= -->
+  <section id="sec-blend" class="tech-section tech-blend" data-tech-section="blend">
+    <div class="section-banner">
+      <div>
+        <span class="section-kicker">Technique 02 &middot; Creative Mashups</span>
+        <h2 class="section-title">Concept Blending</h2>
+        <p class="section-subtitle">Colliding Simon's 2023 drawings with beloved indie &amp; arcade genres &mdash; from Celeste speedruns and Hades runs to Undertale greeting cards and 2.5D Paper Mario dioramas.</p>
+      </div>
+      <span class="section-count-badge" data-count-for="blend">27 ideas</span>
+    </div>
+    <div class="ideas-grid" id="grid-blend"></div>
+  </section>
+
+  <!-- =========================================================
+       TECHNIQUE 3: CRANK THE DIAL TO 11
+       ========================================================= -->
+  <section id="sec-dial" class="tech-section tech-dial" data-tech-section="dial">
+    <div class="section-banner">
+      <div>
+        <span class="section-kicker">Technique 03 &middot; Constraint Escalation</span>
+        <h2 class="section-title">Crank the Dial to 11</h2>
+        <p class="section-subtitle">Taking every craft dimension &mdash; juice, drawing fidelity, Christmas reveal, boss drama, audio, and 16-year-old difficulty &mdash; one notch past maximum.</p>
+      </div>
+      <span class="section-count-badge" data-count-for="dial">27 ideas</span>
+    </div>
+
+    <!-- Interactive Overdrive Meter -->
+    <div class="dial-overdrive-bar">
+      <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+        <span style="font-family:var(--font-mono); font-size:12px; font-weight:800; color:var(--accent-flame);">AMPLIFIER LEVEL:</span>
+        <div class="dial-meter-track" aria-hidden="true">
+          <span class="dial-pip lit"></span><span class="dial-pip lit"></span><span class="dial-pip lit"></span>
+          <span class="dial-pip lit"></span><span class="dial-pip lit"></span><span class="dial-pip lit"></span>
+          <span class="dial-pip lit"></span><span class="dial-pip lit"></span><span class="dial-pip lit"></span>
+          <span class="dial-pip lit"></span><span class="dial-pip lit pip-11">11</span>
+        </div>
+      </div>
+      <button id="overdrive-toggle" class="btn-pill" style="border-color: var(--accent-flame); color: var(--accent-flame);">
+        &#128293; ENGAGE OVERDRIVE GLOW
+      </button>
+    </div>
+
+    <div class="ideas-grid" id="grid-dial"></div>
+  </section>
+
+  <!-- =========================================================
+       TECHNIQUE 4: SHIP IN 60 MINUTES
+       ========================================================= -->
+  <section id="sec-ship" class="tech-section tech-ship" data-tech-section="ship">
+    <div class="section-banner">
+      <div>
+        <span class="section-kicker">Technique 04 &middot; Shipping Constraint</span>
+        <h2 class="section-title">Ship in 60 Minutes</h2>
+        <p class="section-subtitle">Pragmatic, razor-sharp architecture so this actually ships by Christmas morning (Dec 25) with AAA feel, zero bloat, and maximum wow-per-line-of-code.</p>
+      </div>
+      <span class="section-count-badge" data-count-for="ship">26 ideas</span>
+    </div>
+
+    <!-- Visual 5-Day Christmas Sprint Timeline -->
+    <div class="sprint-timeline" aria-label="5-Day Christmas Sprint Timeline">
+      <div class="sprint-day">
+        <div class="sprint-day-num">Day 1 &middot; Core</div>
+        <div class="sprint-day-text">Core physics + Level geometry</div>
+      </div>
+      <div class="sprint-day">
+        <div class="sprint-day-num">Day 2 &middot; Triad</div>
+        <div class="sprint-day-text">All 3 Heroes + Combat</div>
+      </div>
+      <div class="sprint-day">
+        <div class="sprint-day-num">Day 3 &middot; Bosses</div>
+        <div class="sprint-day-text">Boss AI + EVENT Christmas Mode</div>
+      </div>
+      <div class="sprint-day">
+        <div class="sprint-day-num">Day 4 &middot; Polish</div>
+        <div class="sprint-day-text">Main Menu + 2023 Reveal + Audio/Juice</div>
+      </div>
+      <div class="sprint-day day-5">
+        <div class="sprint-day-num">Day 5 &middot; Dec 25 &#127873;</div>
+        <div class="sprint-day-text">Playtest + Deploy + Print QR Card</div>
+      </div>
+    </div>
+
+    <div class="ideas-grid" id="grid-ship"></div>
+  </section>
+
+  <!-- =========================================================
+       DRAMATIC CLIMAX: SYNTHESIS INSIGHTS
+       ========================================================= -->
+  <section id="synthesis-climax" class="climax-section" aria-label="Synthesis Insights">
+    <div class="climax-header">
+      <span class="climax-kicker">&#10024; Grand Finale &middot; Session Synthesis</span>
+      <h2 class="climax-title">The 5 Breakthrough Insights</h2>
+      <p class="climax-sub">Distilling 108 wild ideas into one unforgettable, shippable Christmas 2026 surprise for Simon.</p>
+    </div>
+
+    <div class="insights-stack" id="insights-grid"></div>
+
+    <!-- Interactive Shortlist Export Panel -->
+    <div class="shortlist-panel">
+      <div>
+        <h3>&#9733; Your Build Shortlist (<span id="footer-star-count">0</span> starred ideas)</h3>
+        <p>Click the star on any idea card above to curate your personal Christmas build list. Saved automatically in your browser.</p>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button id="copy-shortlist-btn" class="btn-pill">&#128203; Copy Shortlist as Markdown</button>
+        <button id="clear-shortlist-btn" class="btn-pill">Clear Stars</button>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer-signoff">
+    Designed by Simon (2023) &middot; Brainstormed &amp; Built by Dad (Christmas 2026) &middot; 108 Ideas &middot; 5 Synthesis Insights
+  </footer>
+</div>
+
+<script>
+(() => {
+  /* =========================================================
+     FAITHFUL DATASET FROM ideas.md (ALL 108 IDEAS + 5 INSIGHTS)
+     ========================================================= */
+  const DATA = {
+    inner: [
+      "Literal Pencil-to-Color Awakening: the game starts in Simon's exact grayscale pencil-on-notebook-paper aesthetic and explodes into glowing neon color the second you press PLAY",
+      "The Three Drawn Heroes as Playable Classes: Crowned Reaper (heavy scythe melee + soul dash), Winged Angel (double-jump glide + spear beam), and Flame Glitch (speedster + fire trail + pixel burst)",
+      "Playable Boss Trio Mode: instead of being heroes, the three drawings are the 3 legendary bosses guarding the top of the staircase, and beating each unlocks them as a playable character",
+      "The Mysterious EVENT Button Actually Changes Everything: clicking EVENT on the main menu swaps the entire game into a secret Christmas Winter Raid or Boss Rush mode",
+      "The Wavy Line in the Level Sketch is a Rideable Lightning Rail: jump onto the squiggly line like Sonic grind rails to zip across the chasm",
+      "The Perspective Staircase is an Endless Climbing Gauntlet: each step gets narrower and faster like a crumbling temple obby where falling means instant retry",
+      "Character Select Icon Opens a Locker of '2023 Sketchbook Skins': toggle between crisp 3D/pixel-art versions and the raw scanned pencil-drawing cutout mode",
+      "The Reaper's Floating Crown Falls Off When You Take Damage: like Sonic rings, you have 3 seconds to grab your crown back before your power drops",
+      "The Angel's Split Halo is a Boomerang Weapon: throw half your halo across the chasm to hit switches and enemies, then catch it mid-glide",
+      "The Flame Elemental's Floating Pixel Squares are Living Ammo: every floating square around its body fires off as a homing ember and regenerates when you combo",
+      "The Big Blank Oval on the Main Menu is a Live Title Canvas: Simon can type or doodle his own game title right into the blank pill on the menu and it saves in localStorage",
+      "The Dotted Ground Strip at the Bottom of the Menu is Playable: while sitting on the main menu, your mini character actually runs and jumps along the bottom pencil grass",
+      "Secret Settings Gear Easter Egg: clicking the hand-drawn gear icon 5 times unlocks 'Dad Mode' or '2023 Cheat Codes' (big head, rainbow trails, moon gravity)",
+      "The Chasm Between the Two Platforms Has a Hidden Underworld: falling off the cliff doesn't kill you — it drops you into a secret bonus dungeon drawn in blue pen",
+      "Tri-Form Tag-Team Switching: press Q/E or 1/2/3 mid-jump to morph instantly between Reaper, Angel, and Flame Glitch to chain their abilities (Angel glide -> Flame dash -> Reaper slam)",
+      "The Scythe Hooks Onto Cliff Edges: use the Reaper's curved scythe like a grappling hook to swing across the big curved overhang in the level drawing",
+      "The Angel's Sparking Spear Charges Up a Sky-Beam: hold attack to build sparks around the triangle tip just like the drawing, then blast through crumbling walls",
+      "The Flame Glitch Can Phase Through Walls as Floating Pixels: tap Shift to shatter into the little floating squares from the drawing and reform on the other side of a hazard",
+      "Rival Sibling/Dad Ghost Replay: race your own fastest time up the staircase, or beat a pre-recorded 'Dad's Christmas High Score' ghost",
+      "The Staircase Steps Play Musical Notes: ascending the 10 shrinking steps plays a rising synth arpeggio — hit them in rhythm for a speed boost",
+      "The Wavy Line is a Giant Sky-Serpent Boss: what looks like a squiggly line in the sketch uncoils into a wind dragon you have to dodge while climbing",
+      "Comic-Book Sound Effects Drawn in Pencil: hits pop up 'SLASH!', 'ZAP!', 'WHOOSH!' in hand-sketched lettering straight off notebook paper",
+      "Hidden 'Origin Story' Collectible Shards: collecting 3 golden shards in the level unlocks a Museum Gallery showing the actual 2023 PDF scans side-by-side with the live game models",
+      "Roblox Obby Checkpoint Flags: classic bright neon obby checkpoints with a satisfying 'ding!' at the top of the stairs and after the curved cliff",
+      "Crown-of-the-Hill Multiplayer Hotseat: 2 players on one keyboard (WASD vs Arrows) fighting to hold the Reaper's floating crown on the curved cliff platform",
+      "Over-the-Top Ultimate Transformations: fill a meter to go 'Sketchbook Overdrive' where the character grows huge and leaves hand-drawn graphite shockwaves",
+      "The Blank Menu Pill Displays a Personal Christmas Message: before the title reveals itself, the big oval types out 'Merry Christmas Simon — remember these drawings from 2023?'",
+      "Infinite Floor-is-Lava Rising Tide: the dotted ground at the bottom turns into rising pixel lava so you HAVE to sprint up the shrinking stairs and leap the chasm"
+    ],
+    blend: [
+      "Sketch-Celeste (Precision Speedrun Platformer + Notebook Art): tight dash-jump-wallclimb mechanics across the exact staircase-and-chasm geometry with millisecond speedrun timer and instant zero-lag respawns",
+      "Obby-Survivors (Roblox Obby + Vampire Survivors): hold the curved cliff platform while waves of doodle-enemies climb the 10 perspective stairs toward you and your 3 heroes auto-fire scythes, halos, and pixel embers",
+      "Paper-Souls (Boss Rush + Hand-Drawn Sketchbook): a tight 3-boss parry-and-dodge duel where you fight Flame Glitch (fast/aggressive), Angel Guardian (aerial/beams), and Crowned Reaper (final phase) on the cliff arena",
+      "Smash-Sketch (Platform Fighter + 1v1 Couch Brawler): Smash Bros-style knockback combat on the exact chasm-split cliff stage — knock your opponent off into the abyss or onto the wavy bounce-current",
+      "Graphite-Hades (Action Roguelite + Triad Switching): short 5-minute runs ascending procedural remix stages of the staircase/cliff, picking between Reaper, Angel, and Flame blessings after each room",
+      "Doodle-Dash (Geometry Dash + Auto-Runner): one-button rhythm platformer where the stairs, curved cliff, and wavy line become synced obstacles to a chiptune/synthwave Christmas-meets-anime beat",
+      "Roblox-Tycoon-Lite (Idle/Clicker + Action Arena): earn 'Sketch Energy' by fighting on the cliff to upgrade the blank Main Menu itself — unlocking new buttons, visual shaders, and finally the glowing EVENT portal",
+      "Sketch-Deck (Slay the Spire + 3-Character Triad): tiny 10-minute card battler where Reaper = Bleed/Crit cards, Angel = Shield/Heal/Beam cards, Flame = Burn/Combo cards, fighting up the 10-step tower",
+      "Chasm-Hook (Spider-Man Web-Swinging + Time Trial): momentum-based scythe-grappling game built entirely around launching off the stairs, hooking the curved cliff overhang, and surfing the wavy wind line",
+      "Nostalgia-Museum-Platformer (Interactive Scrapbook + Playable Level): the game IS an interactive memory box — each area of the level hides voice notes, photos, or funny dad-captions about 2023 Simon",
+      "Pencil-Overwatch (Hero Shooter 2D Arena + Capture the Event): 2D side-view hero arena where each of the 3 blocky heroes has a primary attack, movement skill, and ultimate on short cooldowns",
+      "Staircase-Tower-Defense (Minimalist TD + Action Hero): place mini-turrets along the 10 shrinking stairs while actively playing as one of the 3 drawn heroes to stop invaders from reaching the summit",
+      "Eraser-Survival (Splatoon + Territory Control): a giant cosmic Eraser tries to rub out Simon's 2023 drawings on the page — you run around re-inking the level with Reaper ink, Angel gold, and Flame orange",
+      "Sketch-Peggle (Physics Pinball + Boss Fight): launch the Angel's halo or Flame's embers down the curved cliff geometry so they ricochet off the 10 stairs into boss weak points",
+      "2.5D-Paper-Mario-Diorama (Three.js Paper Cutouts + 3D Camera): stand the actual scanned pencil drawings up as flat cardboard/paper standees in a 3D world where the camera orbits the staircase and chasm",
+      "Couch-Co-op-Chaos (Overcooked + Boss Arena): 2-player local keyboard co-op (Simon + Dad!) where one controls movement/shielding and the other fires abilities, or both team up against the Reaper Boss",
+      "Speedrun-Ghost-League (Trackmania + 2D Platformer): ultra-short 30-second tracks based on the level sketch with Bronze/Silver/Gold/Dad-Medal times and a shareable replay URL for friends",
+      "Glitch-Vania (Mini Metroidvania + Single Interconnected Map): the level sketch IS the entire world map — start at the bottom of the stairs as Flame, unlock Angel wings to cross the chasm, then Reaper scythe to break the summit gate",
+      "Rhythm-Parry-Duel (Hi-Fi Rush + Punch-Out): each of the 3 drawn characters attacks to a distinct musical motif — parry the Reaper's scythe swings on the beat to shatter his crown",
+      "Auto-Battler-Trio (Super Auto Pets + Blocky Heroes): draft upgrades for your squad of Reaper, Angel, and Flame, watch them clash on the curved cliff against increasingly wild 'Event' bosses",
+      "Sketch-Golf (2D Golf + Platformer Physics): launch the Flame Elemental like a fiery golf ball up the stairs, over the chasm, and ride the wavy wind line into the summit portal in fewest strokes",
+      "Dual-World-Flip (Giana Sisters + Ink/Neon): press Space to flip between '2023 Pencil World' (calm, solid stairs, Angel floats) and '2026 Neon World' (fast, glowing rails, Flame dashes) to solve platforming puzzles",
+      "Boss-Creator-Sandbox (Mario Maker + Sketchbook): play the main level, then unlock a tiny level editor where Simon can draw new wavy lines and stairways with his mouse and play them immediately",
+      "Bullet-Heaven-Cliff (Brotato + Verticality): 60-second intense survival waves on the cliff platform with between-wave shop screens styled like the hand-drawn Main Menu",
+      "Pixel-Roguelike-Fishing-Wait-No-Scythe-Reaping (Arcade Score Attack + Combo Multiplier): chain air-juggles across the chasm without touching the floor to rack up S/SS/SSS 'SIMON' style ranks",
+      "Interactive-Christmas-Card-Turned-Boss-Fight (Greeting Card + Undertale): starts looking like a wholesome digital Christmas card showing his 2023 PDFs — then the Reaper slices the card open and the real game begins",
+      "Web-Party-Link (Jackbox-Style QR + Phone Controller): open the game on the living room TV on Christmas morning, and Simon scans a QR code or grabs a Bluetooth controller to play immediately"
+    ],
+    dial: [
+      "Juice Dial at 11: absurdly crisp hitstop (60ms freeze frames), screen shake, chromatic aberration on Flame Glitch dashes, and graphite pencil shavings bursting out on every impact",
+      "Fidelity-to-Drawing Dial at 11: trace the EXACT pixel-for-pixel silhouette of Simon's Main Menu PDF (even the slightly wobbly hand-drawn pill oval and crooked EVENT box) as live interactive SVG/Canvas UI",
+      "Christmas Reveal Dial at 11: the URL opens on a fake boring '2023 Scan Archive' viewer showing the 3 PDFs — after 3 seconds the characters literally step off the scanned paper and drag the PLAY button onto screen",
+      "EVENT Button Dial at 11: clicking EVENT doesn't just open a modal — it triggers a live 'Limited Time Christmas 2026 Event' with falling snow, Santa-hatted Reaper King, candy-cane scythe, and a 24-hour fake live-service countdown",
+      "Speed Dial at 11: ultra-fast neon momentum physics where climbing the 10 steps takes 1.8 seconds at top speed, with wind-streak lines and a dynamic FOV zoom as you launch over the chasm",
+      "Sound Design Dial at 11: procedural Web Audio synth soundtrack + real pencil-scratching-on-paper sound effects for footsteps, menu clicks, and character transitions",
+      "Boss Phase Dial at 11: the Crowned Reaper has a fake victory screen — when you beat him, his floating crown cracks, 'PHASE 2: THE 2023 ARCHIVE AWAKENS' flashes, and the whole screen rotates 90 degrees just like the sideways PDF scan!",
+      "Nostalgia Dial at 11: hold TAB at any moment during gameplay to toggle 'X-Ray Sketch Mode', overlaying the translucent original 2023 pencil scan right on top of the live level and characters",
+      "Customization Dial at 11: the Character Select icon opens a full 'Skin Forge' where Simon can recolor each hero's aura, crown, wings, halo, and flame particles — plus unlock a secret 'Original Pencil Graphite' prestige skin",
+      "Replayability Dial at 11: daily/custom mutator toggles inside the Settings gear (Low Gravity, Turbo 2x, One-Hit KO, Big Head Mode, Inverted Paper Colors, Giant Bosses)",
+      "Tactile Feel Dial at 11: full Gamepad API support (Xbox/PS5/Switch Pro controller plug-and-play in browser) with rumble vibration on scythe slams and Flame Glitch bursts",
+      "Visual Shader Dial at 11: animated 'boiling line' hand-drawn shader (like Cuphead / Ed Edd n Eddy) where every character outline subtly jitters 6 times per second so it feels truly hand-drawn in motion",
+      "Chasm Drama Dial at 11: slow-motion bullet-time automatically triggers for 0.5s whenever you're mid-air over the chasm and land a mid-air attack or scythe hook",
+      "Score Flex Dial at 11: after every run, generate a downloadable 'Victory Trading Card' PNG featuring Simon's chosen character, his time/score, style rank, and a 'Designed by Simon (2023) · Built by Dad (Christmas 2026)' stamp",
+      "Meta-Humor Dial at 11: the blank Main Menu oval has a tongue-in-cheek rotating subtitle generator ('Untitled Game (2023)', 'Still Better Than Most Roblox Obbies', 'Simon's Masterpiece v1.0', '100% Pencil-Powered')",
+      "Scale Dial at 11: the level seamlessly zooms out at the summit to reveal the entire staircase-and-chasm sits on a giant floating sheet of notebook paper drifting in space",
+      "Particle Dial at 11: the Flame Glitch character leaves behind glowing pixel-squares that persist on platforms for 5 seconds and ignite enemies that step on them",
+      "Lore Dial at 11: give each of the 3 characters a ridiculously cool 1-sentence anime/fighting-game intro splash screen ('THE CROWNED REAPER — Keeper of the Blank Menu', 'SOLARIS ANGEL — Warden of the Split Halo', 'PYRO-GLITCH — Born from Notebook Static')",
+      "Difficulty Dial at 11: include a legit '16-Year-Old Mode (Hard / Nightmare)' alongside Normal so it actually challenges a teenager's reflexes instead of feeling like a baby game",
+      "Combo Dial at 11: switching characters mid-combo triggers a 'TRIAD BURST' shockwave that resets your air-dash, encouraging high-skill styling across the chasm",
+      "Environmental Storytelling Dial at 11: the tear/hole at the top of the character PDF scan becomes a glowing 'Rift in the Sky' portal in the game background where enemies pour out",
+      "Controls Dial at 11: zero-friction instant play — works with WASD+Mouse, Arrows+Space, Gamepad, OR touch controls on mobile so he can play it on his laptop or phone immediately",
+      "Victory Celebration Dial at 11: beating the game unlocks a playable credits sequence where you smash through floating pencil-drawn credit blocks ('Original Art Director: Simon, Age 10-12', 'Lead Engineer: Dad', 'Release Date: Dec 25, 2026')",
+      "Audio Reactivity Dial at 11: the wavy line in the level drawing literally pulses like an audio visualizer to the background music beat",
+      "Easter Egg Dial at 11: typing 'SIMON' or '2023' on the main menu immediately unlocks a secret 4th playable mode where all 3 heroes fight together simultaneously as a squad",
+      "Shareability Dial at 11: host it on a clean custom/free URL (like simon-game.vercel.app or GitHub Pages) and print a physical 'Game Cartridge / Box Art' Christmas card using his 3 drawings with a QR code inside",
+      "Zero-Bloat Boot Dial at 11: loads in under 1 second in any browser with zero downloads, zero accounts, and instant 60fps Canvas/WebGL action"
+    ],
+    ship: [
+      "Single-Screen Arena + Vertical Climb Architecture: build ONE deeply polished, multi-phase stage modeled directly on the level sketch instead of 10 half-baked levels",
+      "Pure HTML5 Canvas 2D + TypeScript (Vite): zero heavy engine overhead, instant builds, 60fps crisp vector/sprite rendering, deploys in 30 seconds to GitHub Pages or Vercel",
+      "Procedural Vector Art for the 3 Blocky Heroes: because the 3 characters are iconic blocky geometric silhouettes (rectangles, triangles, halos, wings, flames), drawing them procedurally in Canvas with hand-drawn line wobble looks razor-sharp at any resolution with zero sprite-sheet delays",
+      "Extract & Crop the Real 2023 PDF Scans as Toggleable Background / Museum Assets: convert the 3 PDFs to high-res PNGs once and use them for the intro reveal, X-Ray Sketch Mode, and Gallery",
+      "Reuse the 3 Character Rigs as Both Heroes AND Bosses: build 3 rich character kits (Reaper, Angel, Flame) once — whichever one Simon picks is the player, and the other two (plus a Shadow Mirror of his pick) become the 3 bosses!",
+      "Web Audio API Chiptune/Synth Sound Engine (Zero External Audio Files): synthesize punchy jump swooshes, scythe slashes, halo chimes, flame crackles, and an upbeat looping beat in 100 lines of JS",
+      "Tight 3-Act Structure (5-10 Minute First Playthrough, Infinite Replay): Act 1 = Climb the 10-step Staircase Gauntlet, Act 2 = Cross the Chasm & Ride the Wavy Rail, Act 3 = Summit Boss Duel against the Crowned Reaper",
+      "Exact Main Menu Layout First: build the exact hand-drawn Main Menu (Blank Title Pill, PLAY, EVENT, Settings Gear, Character Icon, Dotted Grass) on Day 1 so the surprise moment is immediately iconic",
+      "The EVENT Button Unlocks a Remix Mode with Minimal Extra Code: reuse the exact same stage and AI with snow particles, festive color palette swap, Santa hats on the blocky heads, and 2x boss speed",
+      "Local Storage Best Times & Medals: save Best Speedrun Time, Highest Combo, No-Hit Badges, and Unlocked Skins in localStorage with zero backend needed",
+      "Built-In One-Key 'Juice Pack' Module: write a tiny 50-line ScreenEffects helper (hitstop, camera shake, flash, floating damage numbers, pencil-spark particles) so every single hit feels AAA",
+      "Interactive Tutorial Built Into the Main Menu Grass: let Simon move, jump, and test attacks right on the Main Menu before even hitting PLAY so there's zero boring text tutorial",
+      "3 Distinct, Easy-to-Balance Moves Per Hero: Primary Attack (Z/Click), Special Ability (X/Right-Click), Movement Skill (Shift/Space) — deep enough for a 16-year-old, simple enough to code in 1 day",
+      "Coyote Time + Jump Buffering + Variable Jump Height: 20 lines of platformer physics polish that immediately separate a frustrating web game from a Celeste-tight feel",
+      "State-Machine Boss AI with Clear Telegraphs: 3 readable attack patterns per boss with glowing warning lines and brief recovery windows so fights feel fair, skill-based, and hype",
+      "Sketch-Paper CSS Background Texture: generate a subtle procedural paper-grain canvas background so the entire viewport feels like Simon's 2023 sketchbook come alive",
+      "Instant Restart Key (R): zero-latency restart for speedrunning the staircase and chasm, hooking a 16-year-old's 'one more try' reflex",
+      "Gamepad Plug-and-Play in 30 Lines: poll navigator.getGamepads() alongside keyboard input so he can play on the couch with an Xbox/PS5 controller",
+      "Shareable Seed / Score URL Hash: encode his best run stats into a tiny URL hash or downloadable Victory Card PNG so he can brag to friends",
+      "Secret '2023 Original' Comparison Slider in Gallery: a draggable before/after curtain slider comparing his 2023 pencil PDFs directly against the rendered game characters and level",
+      "Day-by-Day 5-Day Christmas Sprint Plan: Day 1 Core physics + Level geometry, Day 2 All 3 Heroes + Combat, Day 3 Boss AI + EVENT Christmas Mode, Day 4 Main Menu + 2023 Reveal + Audio/Juice, Day 5 Playtest + Deploy + Print QR Card",
+      "No-Text Visual Storytelling: keep UI ultra-clean with icons and short punchy labels so it feels like a slick indie release rather than a wall of instructions",
+      "Two-Player Local Duel Bonus Toggle: since all 3 character controllers already exist, adding a P2 keybind set (WASD vs Arrows) unlocks instant Dad-vs-Simon couch 1v1 on the cliff stage",
+      "Static Bundle Backup on USB/Offline HTML: keep the Vite build self-contained so even if Christmas Wi-Fi glitches, you can open it locally on any laptop",
+      "Playable 'Unwrap the Gift' Landing Page: a minimal wrapped-present splash screen that tears open into the 2023 PDF scan before morphing into the live Main Menu",
+      "Keep the Blank Pill Playfully Editable: default it to 'SIMON'S SKETCHBOOK' (or 'PROJECT 2023') with a tiny pencil icon so he can rename his own game forever"
+    ]
+  };
+
+  const INSIGHTS = [
+    {
+      title: "Core Breakthrough — The Triad Architecture Solves Scope AND Fun",
+      body: "Building 3 distinct blocky heroes (Crowned Reaper, Winged Angel, Flame Glitch) once lets them serve as playable classes, the 3 bosses you fight, AND a 1v1 local Dad-vs-Simon couch duel mode with almost zero extra art or engine work."
+    },
+    {
+      title: "The Unforgettable Christmas Reveal Hook",
+      body: "Start on a faithful, interactive recreation of his 2023 Main Menu PDF (with playable dotted grass, editable blank title pill, Settings gear, Character locker, and glowing EVENT button) — preceded by a 3-second '2023 Scan Archive' tear-open reveal where his pencil characters literally step off the page into neon color."
+    },
+    {
+      title: "The 16-Year-Old Respect Factor",
+      body: "A teenager will love the nostalgia ONLY if the gameplay actually slaps — pair his exact staircase-chasm-wavy-rail level geometry with Celeste-tight platforming (coyote time, jump buffer, instant R-restart, speedrun timer, hitstop juice, Gamepad support, and a legit Hard/Nightmare mode)."
+    },
+    {
+      title: "The EVENT Button Magic Trick",
+      body: "Reuse the exact single-stage arena with a snow particle layer, festive palette swap, Santa hats on the blocky heads, and 2x boss remix to turn Simon's mysterious hand-drawn 'EVENT' box into a hilarious 'Christmas 2026 Limited Event'."
+    },
+    {
+      title: "Recommended MVP Direction for Dec 25 (5-Day Sprint)",
+      body: "HTML5 Canvas 2D + TypeScript (Vite) hosted on GitHub Pages/Vercel, featuring procedural hand-drawn boiling-line vector art + the real 2023 PDF scans in an X-Ray Sketch Mode (TAB) and Before/After Gallery, a 3-Act Climb + Chasm + Boss Rush loop, Web Audio procedural synth, and a printable physical Christmas card with a QR code.",
+      isFinale: true
+    }
+  ];
+
+  /* =========================================================
+     HELPER: AUTO-TAGGING FOR QUICK LENSES
+     ========================================================= */
+  function detectTags(text) {
+    const t = text.toLowerCase();
+    const tags = [];
+    if (/reaper|scythe|crown/.test(t)) tags.push("reaper");
+    if (/angel|halo|wing|spear/.test(t)) tags.push("angel");
+    if (/flame|glitch|pixel|ember|pyro|lava/.test(t)) tags.push("flame");
+    if (/stair|chasm|cliff|wavy|rail|step|summit|underworld/.test(t)) tags.push("level");
+    if (/menu|event|oval|pill|gear|grass|locker|skin/.test(t)) tags.push("menu");
+    if (/christmas|2023|santa|snow|pdf|scan|gift|card|qr|x-ray|gallery|dad/.test(t)) tags.push("christmas");
+    if (/2-player|2 players|co-op|1v1|hotseat|ghost|duel|couch|multiplayer|dad-vs-simon/.test(t)) tags.push("multi");
+    return tags;
+  }
+
+  function splitTitleBody(raw) {
+    const idx = raw.indexOf(":");
+    if (idx === -1) return { title: raw, body: "" };
+    return {
+      title: raw.slice(0, idx).trim(),
+      body: raw.slice(idx + 1).trim()
+    };
+  }
+
+  /* =========================================================
+     STATE & PERSISTENCE
+     ========================================================= */
+  const STORAGE_STARS = "simon_brainstorm_stars_v1";
+  const STORAGE_TITLE = "simon_brainstorm_oval_title_v1";
+  let starredIds = new Set(JSON.parse(localStorage.getItem(STORAGE_STARS) || "[]"));
+  let activeTech = "all";
+  let activeTag = null;
+  let searchQuery = "";
+  const allIdeaMeta = [];
+
+  function saveStars() {
+    localStorage.setItem(STORAGE_STARS, JSON.stringify([...starredIds]));
+    updateStarCounts();
+  }
+
+  function updateStarCounts() {
+    const n = starredIds.size;
+    document.getElementById("star-count-label").textContent = `${n} Shortlisted`;
+    document.getElementById("pill-star-count").textContent = n;
+    document.getElementById("footer-star-count").textContent = n;
+  }
+
+  /* =========================================================
+     RENDER IDEAS INTO 4 BESPOKE TECHNIQUE SECTIONS
+     ========================================================= */
+  function makeMiniDialSVG() {
+    return `
+      <svg class="mini-dial-svg" viewBox="0 0 44 44" aria-hidden="true">
+        <circle cx="22" cy="22" r="18" fill="var(--bg-surface-solid)" stroke="var(--accent-flame)" stroke-width="2.2"/>
+        <path d="M9,31 A16,16 0 1,1 35,31" fill="none" stroke="var(--border-subtle)" stroke-width="2.5" stroke-dasharray="2 3"/>
+        <line x1="22" y1="22" x2="34" y2="30" stroke="var(--accent-xmas)" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="22" cy="22" r="3.2" fill="var(--accent-gold)"/>
+        <text x="33" y="40" font-family="monospace" font-size="8.5" font-weight="900" fill="var(--accent-xmas)">11</text>
+      </svg>`;
+  }
+
+  let globalIndex = 0;
+
+  function renderSection(techKey, gridId) {
+    const grid = document.getElementById(gridId);
+    const items = DATA[techKey];
+    const frag = document.createDocumentFragment();
+
+    items.forEach((raw, idx) => {
+      globalIndex++;
+      const id = `${techKey}-${idx + 1}`;
+      const { title, body } = splitTitleBody(raw);
+      const tags = detectTags(raw);
+      const isStarred = starredIds.has(id);
+
+      allIdeaMeta.push({ id, techKey, raw, title, body, tags });
+
+      const card = document.createElement("article");
+      card.className = "idea-card" + (isStarred ? " starred" : "");
+      card.dataset.id = id;
+      card.dataset.tech = techKey;
+      card.dataset.tags = tags.join(",");
+      card.dataset.search = raw.toLowerCase();
+
+      let titleHtml = `<h3 class="idea-title">${escapeHtml(title)}</h3>`;
+      let extraHtml = "";
+
+      // Technique 2: Parse Concept Blending "(A + B)" formula pills!
+      if (techKey === "blend") {
+        const match = title.match(/^(.+?)\s*\((.+?)\s*\+\s*(.+?)\)$/);
+        if (match) {
+          titleHtml = `<h3 class="idea-title">${escapeHtml(match[1].trim())}</h3>`;
+          extraHtml = `
+            <div class="blend-formula">
+              <span class="blend-chip">${escapeHtml(match[2].trim())}</span>
+              <span class="blend-plus">+</span>
+              <span class="blend-chip chip-b">${escapeHtml(match[3].trim())}</span>
+            </div>`;
+        }
+      }
+
+      // Technique 3: Dial at 11 mini rotary knob
+      if (techKey === "dial") {
+        titleHtml = `
+          <div class="dial-header-row">
+            ${makeMiniDialSVG()}
+            <h3 class="idea-title">${escapeHtml(title)}</h3>
+          </div>`;
+      }
+
+      // Technique 4: Ship badge
+      if (techKey === "ship") {
+        extraHtml = `<div><span class="ship-badge">SHIP-READY SPEC #${idx + 1}</span></div>`;
+      }
+
+      card.innerHTML = `
+        <div class="card-head">
+          <span class="idea-num">#${String(globalIndex).padStart(3, "0")}</span>
+          <button class="star-btn ${isStarred ? "is-starred" : ""}" data-star-id="${id}" title="Star to add to shortlist" aria-label="Star idea">
+            ${isStarred ? "&#9733;" : "&#9734;"}
+          </button>
+        </div>
+        ${extraHtml}
+        ${titleHtml}
+        <p class="idea-body">${escapeHtml(body)}</p>
+      `;
+
+      frag.appendChild(card);
+    });
+
+    grid.appendChild(frag);
+  }
+
+  function renderInsights() {
+    const grid = document.getElementById("insights-grid");
+    const frag = document.createDocumentFragment();
+    INSIGHTS.forEach((ins, idx) => {
+      const card = document.createElement("article");
+      card.className = "insight-card" + (ins.isFinale ? " mvp-finale" : "");
+      card.innerHTML = `
+        <span class="insight-num">Breakthrough 0${idx + 1}${ins.isFinale ? " &middot; Recommended Dec 25 Blueprint" : ""}</span>
+        <h3 class="insight-title">${escapeHtml(ins.title)}</h3>
+        <p class="insight-body">${escapeHtml(ins.body)}</p>
+      `;
+      frag.appendChild(card);
+    });
+    grid.appendChild(frag);
+  }
+
+  function escapeHtml(str) {
+    return str
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  renderSection("inner", "grid-inner");
+  renderSection("blend", "grid-blend");
+  renderSection("dial", "grid-dial");
+  renderSection("ship", "grid-ship");
+  renderInsights();
+  updateStarCounts();
+
+  /* =========================================================
+     FILTERING & SEARCH ENGINE
+     ========================================================= */
+  function applyFilters() {
+    const q = searchQuery.trim().toLowerCase();
+    const cards = document.querySelectorAll(".idea-card");
+    const counts = { inner: 0, blend: 0, dial: 0, ship: 0 };
+    let totalVisible = 0;
+
+    cards.forEach(card => {
+      const tech = card.dataset.tech;
+      const id = card.dataset.id;
+      const tags = card.dataset.tags ? card.dataset.tags.split(",") : [];
+      const hay = card.dataset.search;
+
+      let ok = true;
+      if (activeTech === "starred") {
+        if (!starredIds.has(id)) ok = false;
+      } else if (activeTech !== "all" && tech !== activeTech) {
+        ok = false;
+      }
+
+      if (ok && activeTag && !tags.includes(activeTag)) ok = false;
+      if (ok && q && !hay.includes(q)) ok = false;
+
+      card.classList.toggle("hidden-card", !ok);
+      if (ok) {
+        counts[tech]++;
+        totalVisible++;
+      }
+    });
+
+    ["inner", "blend", "dial", "ship"].forEach(k => {
+      const sec = document.querySelector(`[data-tech-section="${k}"]`);
+      const badge = document.querySelector(`[data-count-for="${k}"]`);
+      const totalInSec = DATA[k].length;
+      sec.classList.toggle("hidden-section", counts[k] === 0);
+      badge.textContent = counts[k] === totalInSec
+        ? `${totalInSec} ideas`
+        : `${counts[k]} / ${totalInSec} shown`;
+    });
+
+    document.getElementById("results-readout").textContent =
+      `Showing ${totalVisible} of 108 ideas`;
+    document.getElementById("empty-state").classList.toggle("visible", totalVisible === 0);
+  }
+
+  // Event delegation for Star buttons
+  document.addEventListener("click", (e) => {
+    const btn = e.target.closest(".star-btn");
+    if (!btn) return;
+    const id = btn.dataset.starId;
+    const card = btn.closest(".idea-card");
+    if (starredIds.has(id)) {
+      starredIds.delete(id);
+      btn.classList.remove("is-starred");
+      btn.innerHTML = "&#9734;";
+      card.classList.remove("starred");
+    } else {
+      starredIds.add(id);
+      btn.classList.add("is-starred");
+      btn.innerHTML = "&#9733;";
+      card.classList.add("starred");
+    }
+    saveStars();
+    if (activeTech === "starred") applyFilters();
+  });
+
+  // Technique Filter Pills
+  document.querySelectorAll("#tech-filter-row .filter-pill[data-tech]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("#tech-filter-row .filter-pill[data-tech]").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      activeTech = btn.dataset.tech;
+      applyFilters();
+    });
+  });
+
+  // Quick Lens Tags
+  document.querySelectorAll("#tag-filter-row .tag-pill").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const tag = btn.dataset.tag;
+      if (activeTag === tag) {
+        activeTag = null;
+        btn.classList.remove("active");
+      } else {
+        document.querySelectorAll("#tag-filter-row .tag-pill").forEach(b => b.classList.remove("active"));
+        activeTag = tag;
+        btn.classList.add("active");
+      }
+      applyFilters();
+    });
+  });
+
+  // Hero Character Cards also act as Quick Filters!
+  document.querySelectorAll(".char-card[data-filter-tag]").forEach(card => {
+    card.addEventListener("click", () => {
+      const tag = card.dataset.filterTag;
+      document.querySelectorAll("#tag-filter-row .tag-pill").forEach(b => {
+        b.classList.toggle("active", b.dataset.tag === tag);
+      });
+      activeTag = tag;
+      applyFilters();
+      document.querySelector(".control-deck").scrollIntoView({ behavior: "smooth" });
+    });
+  });
+
+  // Search Input
+  const searchInput = document.getElementById("search-input");
+  const searchClear = document.getElementById("search-clear");
+  searchInput.addEventListener("input", () => {
+    searchQuery = searchInput.value;
+    searchClear.style.display = searchQuery ? "block" : "none";
+    applyFilters();
+  });
+  searchClear.addEventListener("click", () => {
+    searchInput.value = "";
+    searchQuery = "";
+    searchClear.style.display = "none";
+    applyFilters();
+  });
+
+  // Reset Filters
+  document.getElementById("reset-filters-btn").addEventListener("click", () => {
+    searchInput.value = "";
+    searchQuery = "";
+    searchClear.style.display = "none";
+    activeTech = "all";
+    activeTag = null;
+    document.querySelectorAll("#tech-filter-row .filter-pill[data-tech]").forEach(b => {
+      b.classList.toggle("active", b.dataset.tech === "all");
+    });
+    document.querySelectorAll("#tag-filter-row .tag-pill").forEach(b => b.classList.remove("active"));
+    applyFilters();
+  });
+
+  // Topbar Star Shortlist Jump
+  document.getElementById("star-jump-btn").addEventListener("click", () => {
+    activeTech = activeTech === "starred" ? "all" : "starred";
+    document.querySelectorAll("#tech-filter-row .filter-pill[data-tech]").forEach(b => {
+      b.classList.toggle("active", b.dataset.tech === activeTech);
+    });
+    applyFilters();
+    document.querySelector(".control-deck").scrollIntoView({ behavior: "smooth" });
+  });
+
+  /* =========================================================
+     INTERACTIVE GIMMICKS (2023 PENCIL vs 2026 NEON, EVENT SNOW,
+     EDITABLE OVAL, 5-CLICK GEAR EASTER EGG, OVERDRIVE 11)
+     ========================================================= */
+  const htmlEl = document.documentElement;
+  const themeBtn = document.getElementById("theme-toggle");
+  const themeIcon = document.getElementById("theme-icon");
+  const themeLabel = document.getElementById("theme-label");
+
+  function setWorld(mode) {
+    htmlEl.setAttribute("data-theme", mode);
+    if (mode === "pencil") {
+      themeIcon.innerHTML = "&#9998;";
+      themeLabel.textContent = "2023 PENCIL MODE";
+    } else {
+      themeIcon.innerHTML = "&#9889;";
+      themeLabel.textContent = "2026 NEON WORLD";
+    }
+  }
+  themeBtn.addEventListener("click", () => {
+    const cur = htmlEl.getAttribute("data-theme");
+    setWorld(cur === "neon" ? "pencil" : "neon");
+  });
+
+  // Editable Main Menu Blank Oval
+  const titleOval = document.getElementById("title-oval");
+  const savedTitle = localStorage.getItem(STORAGE_TITLE);
+  if (savedTitle) titleOval.value = savedTitle;
+  titleOval.addEventListener("input", () => {
+    localStorage.setItem(STORAGE_TITLE, titleOval.value);
+  });
+
+  // Main Menu PLAY button: triggers Pencil -> Neon explosion & scrolls to ideas
+  const toast = document.getElementById("easter-toast");
+  document.getElementById("menu-play-btn").addEventListener("click", () => {
+    setWorld("neon");
+    toast.textContent = "PENCIL-TO-NEON AWAKENING ACTIVATED! Let's build Simon's game!";
+    document.getElementById("sec-inner").scrollIntoView({ behavior: "smooth" });
+  });
+
+  // Character Avatar Icon: cycles rotating tongue-in-cheek titles from Meta-Humor Dial at 11!
+  const funnyTitles = [
+    "SIMON'S SKETCHBOOK (2023)",
+    "Untitled Game (2023)",
+    "Still Better Than Most Roblox Obbies",
+    "Simon's Masterpiece v1.0",
+    "100% Pencil-Powered",
+    "Merry Christmas Simon — Remember 2023?"
+  ];
+  let titleIdx = 0;
+  document.getElementById("menu-avatar-btn").addEventListener("click", () => {
+    titleIdx = (titleIdx + 1) % funnyTitles.length;
+    titleOval.value = funnyTitles[titleIdx];
+    localStorage.setItem(STORAGE_TITLE, titleOval.value);
+    toast.textContent = `Title Pill cycled! (${titleIdx + 1}/${funnyTitles.length})`;
+  });
+
+  // Secret Settings Gear Easter Egg (Click 5 times!)
+  let gearClicks = 0;
+  document.getElementById("menu-gear-btn").addEventListener("click", () => {
+    gearClicks++;
+    if (gearClicks < 5) {
+      toast.textContent = `Settings Gear clicked ${gearClicks}/5 times...`;
+    } else {
+      gearClicks = 0;
+      document.body.classList.toggle("overdrive-11");
+      const active = document.body.classList.contains("overdrive-11");
+      toast.textContent = active
+        ? "DAD MODE UNLOCKED! 2023 Cheat Codes & Overdrive 11 engaged!"
+        : "Dad Mode toggled off. Click 5x again anytime.";
+    }
+  });
+
+  // Overdrive 11 toggle inside Section 3
+  const overdriveBtn = document.getElementById("overdrive-toggle");
+  overdriveBtn.addEventListener("click", () => {
+    document.body.classList.toggle("overdrive-11");
+    const on = document.body.classList.contains("overdrive-11");
+    overdriveBtn.innerHTML = on ? "&#128293; OVERDRIVE AT 11: ON" : "&#128293; ENGAGE OVERDRIVE GLOW";
+  });
+
+  // EVENT: CHRISTMAS SNOWFALL + SANTA HATS
+  let snowRunning = false;
+  let snowflakes = [];
+  const canvas = document.getElementById("snow-canvas");
+  const ctx = canvas.getContext("2d");
+
+  function resizeSnow() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  window.addEventListener("resize", resizeSnow);
+  resizeSnow();
+
+  function initSnow() {
+    snowflakes = Array.from({ length: 85 }, () => ({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      s: Math.random() * 4 + 2,
+      vy: Math.random() * 1.4 + 0.6,
+      vx: (Math.random() - 0.5) * 0.7
+    }));
+  }
+  function tickSnow() {
+    if (!snowRunning) return;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = htmlEl.getAttribute("data-theme") === "pencil"
+      ? "rgba(56, 189, 248, 0.55)"
+      : "rgba(255, 255, 255, 0.85)";
+    for (const f of snowflakes) {
+      f.y += f.vy;
+      f.x += f.vx;
+      if (f.y > canvas.height) { f.y = -6; f.x = Math.random() * canvas.width; }
+      if (f.x > canvas.width) f.x = 0;
+      if (f.x < 0) f.x = canvas.width;
+      ctx.fillRect(Math.round(f.x), Math.round(f.y), f.s, f.s);
+    }
+    requestAnimationFrame(tickSnow);
+  }
+
+  function toggleChristmasEvent() {
+    const active = document.body.classList.toggle("event-xmas");
+    document.getElementById("xmas-toggle").classList.toggle("active-xmas", active);
+    if (active) {
+      toast.textContent = "LIMITED TIME CHRISTMAS 2026 EVENT ACTIVE! Santa hats equipped & snow falling!";
+      if (!snowRunning) {
+        snowRunning = true;
+        initSnow();
+        tickSnow();
+      }
+    } else {
+      snowRunning = false;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      toast.textContent = "Christmas 2026 Event paused. Click EVENT anytime to bring back the snow!";
+    }
+  }
+  document.getElementById("xmas-toggle").addEventListener("click", toggleChristmasEvent);
+  document.getElementById("menu-event-btn").addEventListener("click", toggleChristmasEvent);
+
+  // Copy Shortlist as Markdown
+  document.getElementById("copy-shortlist-btn").addEventListener("click", () => {
+    const chosen = allIdeaMeta.filter(m => starredIds.has(m.id));
+    if (chosen.length === 0) {
+      alert("Star a few ideas first to build your shortlist!");
+      return;
+    }
+    const md = `# Simon's Christmas 2026 Game — Shortlisted Ideas (${chosen.length})\n\n` +
+      chosen.map(m => `- **${m.title}**: ${m.body}`).join("\n");
+    navigator.clipboard.writeText(md).then(() => {
+      const btn = document.getElementById("copy-shortlist-btn");
+      btn.textContent = "✓ Copied to Clipboard!";
+      setTimeout(() => { btn.innerHTML = "&#128203; Copy Shortlist as Markdown"; }, 2200);
+    });
+  });
+
+  document.getElementById("clear-shortlist-btn").addEventListener("click", () => {
+    if (starredIds.size === 0) return;
+    starredIds.clear();
+    document.querySelectorAll(".idea-card.starred").forEach(c => c.classList.remove("starred"));
+    document.querySelectorAll(".star-btn.is-starred").forEach(b => {
+      b.classList.remove("is-starred");
+      b.innerHTML = "&#9734;";
+    });
+    saveStars();
+    if (activeTech === "starred") applyFilters();
+  });
+})();
+</script>
+</body>
+</html>

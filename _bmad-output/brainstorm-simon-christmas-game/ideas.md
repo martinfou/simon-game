@@ -1,0 +1,132 @@
+---
+topic: Simon's Childhood Drawings Web Game
+goal: 'Create a fun, playable web-based game as a Christmas surprise for 16-year-old son Simon, bringing his 3 hand-drawn game sketches from age 10-12 to life (main menu with PLAY/EVENT/settings/avatar, stepped cliff/chasm level layout, and 3 blocky characters: crowned scythe reaper, winged haloed spear angel, and flame/particle elemental).'
+mode: partner
+created: 2026-12-19T23:42
+status: complete
+---
+
+- (technique) started Inner Child Conference (introspective_delight)
+- (idea by coach) Literal Pencil-to-Color Awakening: the game starts in Simon's exact grayscale pencil-on-notebook-paper aesthetic and explodes into glowing neon color the second you press PLAY
+- (idea by coach) The Three Drawn Heroes as Playable Classes: Crowned Reaper (heavy scythe melee + soul dash), Winged Angel (double-jump glide + spear beam), and Flame Glitch (speedster + fire trail + pixel burst)
+- (idea by coach) Playable Boss Trio Mode: instead of being heroes, the three drawings are the 3 legendary bosses guarding the top of the staircase, and beating each unlocks them as a playable character
+- (idea by coach) The Mysterious EVENT Button Actually Changes Everything: clicking EVENT on the main menu swaps the entire game into a secret Christmas Winter Raid or Boss Rush mode
+- (idea by coach) The Wavy Line in the Level Sketch is a Rideable Lightning Rail: jump onto the squiggly line like Sonic grind rails to zip across the chasm
+- (idea by coach) The Perspective Staircase is an Endless Climbing Gauntlet: each step gets narrower and faster like a crumbling temple obby where falling means instant retry
+- (idea by coach) Character Select Icon Opens a Locker of '2023 Sketchbook Skins': toggle between crisp 3D/pixel-art versions and the raw scanned pencil-drawing cutout mode
+- (idea by coach) The Reaper's Floating Crown Falls Off When You Take Damage: like Sonic rings, you have 3 seconds to grab your crown back before your power drops
+- (idea by coach) The Angel's Split Halo is a Boomerang Weapon: throw half your halo across the chasm to hit switches and enemies, then catch it mid-glide
+- (idea by coach) The Flame Elemental's Floating Pixel Squares are Living Ammo: every floating square around its body fires off as a homing ember and regenerates when you combo
+- (idea by coach) The Big Blank Oval on the Main Menu is a Live Title Canvas: Simon can type or doodle his own game title right into the blank pill on the menu and it saves in localStorage
+- (idea by coach) The Dotted Ground Strip at the Bottom of the Menu is Playable: while sitting on the main menu, your mini character actually runs and jumps along the bottom pencil grass
+- (idea by coach) Secret Settings Gear Easter Egg: clicking the hand-drawn gear icon 5 times unlocks 'Dad Mode' or '2023 Cheat Codes' (big head, rainbow trails, moon gravity)
+- (idea by coach) The Chasm Between the Two Platforms Has a Hidden Underworld: falling off the cliff doesn't kill you — it drops you into a secret bonus dungeon drawn in blue pen
+- (idea by coach) Tri-Form Tag-Team Switching: press Q/E or 1/2/3 mid-jump to morph instantly between Reaper, Angel, and Flame Glitch to chain their abilities (Angel glide -> Flame dash -> Reaper slam)
+- (idea by coach) The Scythe Hooks Onto Cliff Edges: use the Reaper's curved scythe like a grappling hook to swing across the big curved overhang in the level drawing
+- (idea by coach) The Angel's Sparking Spear Charges Up a Sky-Beam: hold attack to build sparks around the triangle tip just like the drawing, then blast through crumbling walls
+- (idea by coach) The Flame Glitch Can Phase Through Walls as Floating Pixels: tap Shift to shatter into the little floating squares from the drawing and reform on the other side of a hazard
+- (idea by coach) Rival Sibling/Dad Ghost Replay: race your own fastest time up the staircase, or beat a pre-recorded 'Dad's Christmas High Score' ghost
+- (idea by coach) The Staircase Steps Play Musical Notes: ascending the 10 shrinking steps plays a rising synth arpeggio — hit them in rhythm for a speed boost
+- (idea by coach) The Wavy Line is a Giant Sky-Serpent Boss: what looks like a squiggly line in the sketch uncoils into a wind dragon you have to dodge while climbing
+- (idea by coach) Comic-Book Sound Effects Drawn in Pencil: hits pop up 'SLASH!', 'ZAP!', 'WHOOSH!' in hand-sketched lettering straight off notebook paper
+- (idea by coach) Hidden 'Origin Story' Collectible Shards: collecting 3 golden shards in the level unlocks a Museum Gallery showing the actual 2023 PDF scans side-by-side with the live game models
+- (idea by coach) Roblox Obby Checkpoint Flags: classic bright neon obby checkpoints with a satisfying 'ding!' at the top of the stairs and after the curved cliff
+- (idea by coach) Crown-of-the-Hill Multiplayer Hotseat: 2 players on one keyboard (WASD vs Arrows) fighting to hold the Reaper's floating crown on the curved cliff platform
+- (idea by coach) Over-the-Top Ultimate Transformations: fill a meter to go 'Sketchbook Overdrive' where the character grows huge and leaves hand-drawn graphite shockwaves
+- (idea by coach) The Blank Menu Pill Displays a Personal Christmas Message: before the title reveals itself, the big oval types out 'Merry Christmas Simon — remember these drawings from 2023?'
+- (idea by coach) Infinite Floor-is-Lava Rising Tide: the dotted ground at the bottom turns into rising pixel lava so you HAVE to sprint up the shrinking stairs and leap the chasm
+- (technique) started Concept Blending (creative)
+- (idea by coach) Sketch-Celeste (Precision Speedrun Platformer + Notebook Art): tight dash-jump-wallclimb mechanics across the exact staircase-and-chasm geometry with millisecond speedrun timer and instant zero-lag respawns
+- (idea by coach) Obby-Survivors (Roblox Obby + Vampire Survivors): hold the curved cliff platform while waves of doodle-enemies climb the 10 perspective stairs toward you and your 3 heroes auto-fire scythes, halos, and pixel embers
+- (idea by coach) Paper-Souls (Boss Rush + Hand-Drawn Sketchbook): a tight 3-boss parry-and-dodge duel where you fight Flame Glitch (fast/aggressive), Angel Guardian (aerial/beams), and Crowned Reaper (final phase) on the cliff arena
+- (idea by coach) Smash-Sketch (Platform Fighter + 1v1 Couch Brawler): Smash Bros-style knockback combat on the exact chasm-split cliff stage — knock your opponent off into the abyss or onto the wavy bounce-current
+- (idea by coach) Graphite-Hades (Action Roguelite + Triad Switching): short 5-minute runs ascending procedural remix stages of the staircase/cliff, picking between Reaper, Angel, and Flame blessings after each room
+- (idea by coach) Doodle-Dash (Geometry Dash + Auto-Runner): one-button rhythm platformer where the stairs, curved cliff, and wavy line become synced obstacles to a chiptune/synthwave Christmas-meets-anime beat
+- (idea by coach) Roblox-Tycoon-Lite (Idle/Clicker + Action Arena): earn 'Sketch Energy' by fighting on the cliff to upgrade the blank Main Menu itself — unlocking new buttons, visual shaders, and finally the glowing EVENT portal
+- (idea by coach) Sketch-Deck (Slay the Spire + 3-Character Triad): tiny 10-minute card battler where Reaper = Bleed/Crit cards, Angel = Shield/Heal/Beam cards, Flame = Burn/Combo cards, fighting up the 10-step tower
+- (idea by coach) Chasm-Hook (Spider-Man Web-Swinging + Time Trial): momentum-based scythe-grappling game built entirely around launching off the stairs, hooking the curved cliff overhang, and surfing the wavy wind line
+- (idea by coach) Nostalgia-Museum-Platformer (Interactive Scrapbook + Playable Level): the game IS an interactive memory box — each area of the level hides voice notes, photos, or funny dad-captions about 2023 Simon
+- (idea by coach) Pencil-Overwatch (Hero Shooter 2D Arena + Capture the Event): 2D side-view hero arena where each of the 3 blocky heroes has a primary attack, movement skill, and ultimate on short cooldowns
+- (idea by coach) Staircase-Tower-Defense (Minimalist TD + Action Hero): place mini-turrets along the 10 shrinking stairs while actively playing as one of the 3 drawn heroes to stop invaders from reaching the summit
+- (idea by coach) Eraser-Survival (Splatoon + Territory Control): a giant cosmic Eraser tries to rub out Simon's 2023 drawings on the page — you run around re-inking the level with Reaper ink, Angel gold, and Flame orange
+- (idea by coach) Sketch-Peggle (Physics Pinball + Boss Fight): launch the Angel's halo or Flame's embers down the curved cliff geometry so they ricochet off the 10 stairs into boss weak points
+- (idea by coach) 2.5D-Paper-Mario-Diorama (Three.js Paper Cutouts + 3D Camera): stand the actual scanned pencil drawings up as flat cardboard/paper standees in a 3D world where the camera orbits the staircase and chasm
+- (idea by coach) Couch-Co-op-Chaos (Overcooked + Boss Arena): 2-player local keyboard co-op (Simon + Dad!) where one controls movement/shielding and the other fires abilities, or both team up against the Reaper Boss
+- (idea by coach) Speedrun-Ghost-League (Trackmania + 2D Platformer): ultra-short 30-second tracks based on the level sketch with Bronze/Silver/Gold/Dad-Medal times and a shareable replay URL for friends
+- (idea by coach) Glitch-Vania (Mini Metroidvania + Single Interconnected Map): the level sketch IS the entire world map — start at the bottom of the stairs as Flame, unlock Angel wings to cross the chasm, then Reaper scythe to break the summit gate
+- (idea by coach) Rhythm-Parry-Duel (Hi-Fi Rush + Punch-Out): each of the 3 drawn characters attacks to a distinct musical motif — parry the Reaper's scythe swings on the beat to shatter his crown
+- (idea by coach) Auto-Battler-Trio (Super Auto Pets + Blocky Heroes): draft upgrades for your squad of Reaper, Angel, and Flame, watch them clash on the curved cliff against increasingly wild 'Event' bosses
+- (idea by coach) Sketch-Golf (2D Golf + Platformer Physics): launch the Flame Elemental like a fiery golf ball up the stairs, over the chasm, and ride the wavy wind line into the summit portal in fewest strokes
+- (idea by coach) Dual-World-Flip (Giana Sisters + Ink/Neon): press Space to flip between '2023 Pencil World' (calm, solid stairs, Angel floats) and '2026 Neon World' (fast, glowing rails, Flame dashes) to solve platforming puzzles
+- (idea by coach) Boss-Creator-Sandbox (Mario Maker + Sketchbook): play the main level, then unlock a tiny level editor where Simon can draw new wavy lines and stairways with his mouse and play them immediately
+- (idea by coach) Bullet-Heaven-Cliff (Brotato + Verticality): 60-second intense survival waves on the cliff platform with between-wave shop screens styled like the hand-drawn Main Menu
+- (idea by coach) Pixel-Roguelike-Fishing-Wait-No-Scythe-Reaping (Arcade Score Attack + Combo Multiplier): chain air-juggles across the chasm without touching the floor to rack up S/SS/SSS 'SIMON' style ranks
+- (idea by coach) Interactive-Christmas-Card-Turned-Boss-Fight (Greeting Card + Undertale): starts looking like a wholesome digital Christmas card showing his 2023 PDFs — then the Reaper slices the card open and the real game begins
+- (idea by coach) Web-Party-Link (Jackbox-Style QR + Phone Controller): open the game on the living room TV on Christmas morning, and Simon scans a QR code or grabs a Bluetooth controller to play immediately
+- (technique) started Crank the Dial to 11 (constraint)
+- (idea by coach) Juice Dial at 11: absurdly crisp hitstop (60ms freeze frames), screen shake, chromatic aberration on Flame Glitch dashes, and graphite pencil shavings bursting out on every impact
+- (idea by coach) Fidelity-to-Drawing Dial at 11: trace the EXACT pixel-for-pixel silhouette of Simon's Main Menu PDF (even the slightly wobbly hand-drawn pill oval and crooked EVENT box) as live interactive SVG/Canvas UI
+- (idea by coach) Christmas Reveal Dial at 11: the URL opens on a fake boring '2023 Scan Archive' viewer showing the 3 PDFs — after 3 seconds the characters literally step off the scanned paper and drag the PLAY button onto screen
+- (idea by coach) EVENT Button Dial at 11: clicking EVENT doesn't just open a modal — it triggers a live 'Limited Time Christmas 2026 Event' with falling snow, Santa-hatted Reaper King, candy-cane scythe, and a 24-hour fake live-service countdown
+- (idea by coach) Speed Dial at 11: ultra-fast neon momentum physics where climbing the 10 steps takes 1.8 seconds at top speed, with wind-streak lines and a dynamic FOV zoom as you launch over the chasm
+- (idea by coach) Sound Design Dial at 11: procedural Web Audio synth soundtrack + real pencil-scratching-on-paper sound effects for footsteps, menu clicks, and character transitions
+- (idea by coach) Boss Phase Dial at 11: the Crowned Reaper has a fake victory screen — when you beat him, his floating crown cracks, 'PHASE 2: THE 2023 ARCHIVE AWAKENS' flashes, and the whole screen rotates 90 degrees just like the sideways PDF scan!
+- (idea by coach) Nostalgia Dial at 11: hold TAB at any moment during gameplay to toggle 'X-Ray Sketch Mode', overlaying the translucent original 2023 pencil scan right on top of the live level and characters
+- (idea by coach) Customization Dial at 11: the Character Select icon opens a full 'Skin Forge' where Simon can recolor each hero's aura, crown, wings, halo, and flame particles — plus unlock a secret 'Original Pencil Graphite' prestige skin
+- (idea by coach) Replayability Dial at 11: daily/custom mutator toggles inside the Settings gear (Low Gravity, Turbo 2x, One-Hit KO, Big Head Mode, Inverted Paper Colors, Giant Bosses)
+- (idea by coach) Tactile Feel Dial at 11: full Gamepad API support (Xbox/PS5/Switch Pro controller plug-and-play in browser) with rumble vibration on scythe slams and Flame Glitch bursts
+- (idea by coach) Visual Shader Dial at 11: animated 'boiling line' hand-drawn shader (like Cuphead / Ed Edd n Eddy) where every character outline subtly jitters 6 times per second so it feels truly hand-drawn in motion
+- (idea by coach) Chasm Drama Dial at 11: slow-motion bullet-time automatically triggers for 0.5s whenever you're mid-air over the chasm and land a mid-air attack or scythe hook
+- (idea by coach) Score Flex Dial at 11: after every run, generate a downloadable 'Victory Trading Card' PNG featuring Simon's chosen character, his time/score, style rank, and a 'Designed by Simon (2023) · Built by Dad (Christmas 2026)' stamp
+- (idea by coach) Meta-Humor Dial at 11: the blank Main Menu oval has a tongue-in-cheek rotating subtitle generator ('Untitled Game (2023)', 'Still Better Than Most Roblox Obbies', 'Simon\'s Masterpiece v1.0', '100% Pencil-Powered')
+- (idea by coach) Scale Dial at 11: the level seamlessly zooms out at the summit to reveal the entire staircase-and-chasm sits on a giant floating sheet of notebook paper drifting in space
+- (idea by coach) Particle Dial at 11: the Flame Glitch character leaves behind glowing pixel-squares that persist on platforms for 5 seconds and ignite enemies that step on them
+- (idea by coach) Lore Dial at 11: give each of the 3 characters a ridiculously cool 1-sentence anime/fighting-game intro splash screen ('THE CROWNED REAPER — Keeper of the Blank Menu', 'SOLARIS ANGEL — Warden of the Split Halo', 'PYRO-GLITCH — Born from Notebook Static')
+- (idea by coach) Difficulty Dial at 11: include a legit '16-Year-Old Mode (Hard / Nightmare)' alongside Normal so it actually challenges a teenager's reflexes instead of feeling like a baby game
+- (idea by coach) Combo Dial at 11: switching characters mid-combo triggers a 'TRIAD BURST' shockwave that resets your air-dash, encouraging high-skill styling across the chasm
+- (idea by coach) Environmental Storytelling Dial at 11: the tear/hole at the top of the character PDF scan becomes a glowing 'Rift in the Sky' portal in the game background where enemies pour out
+- (idea by coach) Controls Dial at 11: zero-friction instant play — works with WASD+Mouse, Arrows+Space, Gamepad, OR touch controls on mobile so he can play it on his laptop or phone immediately
+- (idea by coach) Victory Celebration Dial at 11: beating the game unlocks a playable credits sequence where you smash through floating pencil-drawn credit blocks ('Original Art Director: Simon, Age 10-12', 'Lead Engineer: Dad', 'Release Date: Dec 25, 2026')
+- (idea by coach) Audio Reactivity Dial at 11: the wavy line in the level drawing literally pulses like an audio visualizer to the background music beat
+- (idea by coach) Easter Egg Dial at 11: typing 'SIMON' or '2023' on the main menu immediately unlocks a secret 4th playable mode where all 3 heroes fight together simultaneously as a squad
+- (idea by coach) Shareability Dial at 11: host it on a clean custom/free URL (like simon-game.vercel.app or GitHub Pages) and print a physical 'Game Cartridge / Box Art' Christmas card using his 3 drawings with a QR code inside
+- (idea by coach) Zero-Bloat Boot Dial at 11: loads in under 1 second in any browser with zero downloads, zero accounts, and instant 60fps Canvas/WebGL action
+- (technique) started Ship in 60 Minutes (constraint)
+- (idea by coach) Single-Screen Arena + Vertical Climb Architecture: build ONE deeply polished, multi-phase stage modeled directly on the level sketch instead of 10 half-baked levels
+- (idea by coach) Pure HTML5 Canvas 2D + TypeScript (Vite): zero heavy engine overhead, instant builds, 60fps crisp vector/sprite rendering, deploys in 30 seconds to GitHub Pages or Vercel
+- (idea by coach) Procedural Vector Art for the 3 Blocky Heroes: because the 3 characters are iconic blocky geometric silhouettes (rectangles, triangles, halos, wings, flames), drawing them procedurally in Canvas with hand-drawn line wobble looks razor-sharp at any resolution with zero sprite-sheet delays
+- (idea by coach) Extract & Crop the Real 2023 PDF Scans as Toggleable Background / Museum Assets: convert the 3 PDFs to high-res PNGs once and use them for the intro reveal, X-Ray Sketch Mode, and Gallery
+- (idea by coach) Reuse the 3 Character Rigs as Both Heroes AND Bosses: build 3 rich character kits (Reaper, Angel, Flame) once — whichever one Simon picks is the player, and the other two (plus a Shadow Mirror of his pick) become the 3 bosses!
+- (idea by coach) Web Audio API Chiptune/Synth Sound Engine (Zero External Audio Files): synthesize punchy jump swooshes, scythe slashes, halo chimes, flame crackles, and an upbeat looping beat in 100 lines of JS
+- (idea by coach) Tight 3-Act Structure (5-10 Minute First Playthrough, Infinite Replay): Act 1 = Climb the 10-step Staircase Gauntlet, Act 2 = Cross the Chasm & Ride the Wavy Rail, Act 3 = Summit Boss Duel against the Crowned Reaper
+- (idea by coach) Exact Main Menu Layout First: build the exact hand-drawn Main Menu (Blank Title Pill, PLAY, EVENT, Settings Gear, Character Icon, Dotted Grass) on Day 1 so the surprise moment is immediately iconic
+- (idea by coach) The EVENT Button Unlocks a Remix Mode with Minimal Extra Code: reuse the exact same stage and AI with snow particles, festive color palette swap, Santa hats on the blocky heads, and 2x boss speed
+- (idea by coach) Local Storage Best Times & Medals: save Best Speedrun Time, Highest Combo, No-Hit Badges, and Unlocked Skins in localStorage with zero backend needed
+- (idea by coach) Built-In One-Key 'Juice Pack' Module: write a tiny 50-line ScreenEffects helper (hitstop, camera shake, flash, floating damage numbers, pencil-spark particles) so every single hit feels AAA
+- (idea by coach) Interactive Tutorial Built Into the Main Menu Grass: let Simon move, jump, and test attacks right on the Main Menu before even hitting PLAY so there's zero boring text tutorial
+- (idea by coach) 3 Distinct, Easy-to-Balance Moves Per Hero: Primary Attack (Z/Click), Special Ability (X/Right-Click), Movement Skill (Shift/Space) — deep enough for a 16-year-old, simple enough to code in 1 day
+- (idea by coach) Coyote Time + Jump Buffering + Variable Jump Height: 20 lines of platformer physics polish that immediately separate a frustrating web game from a Celeste-tight feel
+- (idea by coach) State-Machine Boss AI with Clear Telegraphs: 3 readable attack patterns per boss with glowing warning lines and brief recovery windows so fights feel fair, skill-based, and hype
+- (idea by coach) Sketch-Paper CSS Background Texture: generate a subtle procedural paper-grain canvas background so the entire viewport feels like Simon's 2023 sketchbook come alive
+- (idea by coach) Instant Restart Key (R): zero-latency restart for speedrunning the staircase and chasm, hooking a 16-year-old's 'one more try' reflex
+- (idea by coach) Gamepad Plug-and-Play in 30 Lines: poll navigator.getGamepads() alongside keyboard input so he can play on the couch with an Xbox/PS5 controller
+- (idea by coach) Shareable Seed / Score URL Hash: encode his best run stats into a tiny URL hash or downloadable Victory Card PNG so he can brag to friends
+- (idea by coach) Secret '2023 Original' Comparison Slider in Gallery: a draggable before/after curtain slider comparing his 2023 pencil PDFs directly against the rendered game characters and level
+- (idea by coach) Day-by-Day 5-Day Christmas Sprint Plan: Day 1 Core physics + Level geometry, Day 2 All 3 Heroes + Combat, Day 3 Boss AI + EVENT Christmas Mode, Day 4 Main Menu + 2023 Reveal + Audio/Juice, Day 5 Playtest + Deploy + Print QR Card
+- (idea by coach) No-Text Visual Storytelling: keep UI ultra-clean with icons and short punchy labels so it feels like a slick indie release rather than a wall of instructions
+- (idea by coach) Two-Player Local Duel Bonus Toggle: since all 3 character controllers already exist, adding a P2 keybind set (WASD vs Arrows) unlocks instant Dad-vs-Simon couch 1v1 on the cliff stage
+- (idea by coach) Static Bundle Backup on USB/Offline HTML: keep the Vite build self-contained so even if Christmas Wi-Fi glitches, you can open it locally on any laptop
+- (idea by coach) Playable 'Unwrap the Gift' Landing Page: a minimal wrapped-present splash screen that tears open into the 2023 PDF scan before morphing into the live Main Menu
+- (idea by coach) Keep the Blank Pill Playfully Editable: default it to 'SIMON'S SKETCHBOOK' (or 'PROJECT 2023') with a tiny pencil icon so he can rename his own game forever
+- (insight) Core Breakthrough — The Triad Architecture Solves Scope AND Fun: building 3 distinct blocky heroes (Crowned Reaper, Winged Angel, Flame Glitch) once lets them serve as playable classes, the 3 bosses you fight, AND a 1v1 local Dad-vs-Simon couch duel mode with almost zero extra art or engine work.
+- (insight) The Unforgettable Christmas Reveal Hook: start on a faithful, interactive recreation of his 2023 Main Menu PDF (with playable dotted grass, editable blank title pill, Settings gear, Character locker, and glowing EVENT button) — preceded by a 3-second '2023 Scan Archive' tear-open reveal where his pencil characters literally step off the page into neon color.
+- (insight) The 16-Year-Old Respect Factor: a teenager will love the nostalgia ONLY if the gameplay actually slaps — pair his exact staircase-chasm-wavy-rail level geometry with Celeste-tight platforming (coyote time, jump buffer, instant R-restart, speedrun timer, hitstop juice, Gamepad support, and a legit Hard/Nightmare mode).
+- (insight) The EVENT Button Magic Trick: reuse the exact single-stage arena with a snow particle layer, festive palette swap, Santa hats on the blocky heads, and 2x boss remix to turn Simon's mysterious hand-drawn 'EVENT' box into a hilarious 'Christmas 2026 Limited Event'.
+- (insight) Recommended MVP Direction for Dec 25 (5-Day Sprint): HTML5 Canvas 2D + TypeScript (Vite) hosted on GitHub Pages/Vercel, featuring procedural hand-drawn boiling-line vector art + the real 2023 PDF scans in an X-Ray Sketch Mode (TAB) and Before/After Gallery, a 3-Act Climb + Chasm + Boss Rush loop, Web Audio procedural synth, and a printable physical Christmas card with a QR code.
+- (decision by user) Core Genre: Action Platformer + Boss Rush (climb the 10 stairs, cross chasm/wavy rail, summit boss battles, speedrun timer)
+- (decision by user) Character Structure: Pick 1 Hero (Reaper, Angel, or Flame Glitch) from Character Select; fight the other two + Shadow Mirror as summit bosses
+- (decision by user) Visual Style: Sketchbook-to-Neon Awakening with boiling-line vector art, TAB X-Ray overlay of real 2023 PDF scans, and Origin Gallery
+- (decision by user) Opening Reveal: '2023 Archive' tear-open reveal -> faithful interactive Main Menu with playable grass strip and editable blank title pill
+- (decision by user) EVENT Button: Event Hub offering both 'Christmas 2026 Limited Event' (snow/Santa hats/2x remix) AND '1v1 Local Couch Duel (Dad vs. Simon)'
+- (decision by user) Language: English UI (matching drawing) with an EN/FR toggle in Settings
+- (decision by user) Platform & Controls: Desktop Web (Keyboard + Gamepad) + Mobile Touch Controls, static web app (Vercel / GitHub Pages + offline backup)

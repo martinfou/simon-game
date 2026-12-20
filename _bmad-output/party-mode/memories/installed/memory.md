@@ -1,0 +1,2 @@
+- (dynamic) Debating multi-level expansion: Sally pitched 4 sketchbook pages, John pushed for 3 tight levels, Mary pushed for replayability/medals, Winston & Amelia aligned on reusable platform primitives (moving, bounce, lava).
+- (outcome) Locked 4-page expansion: Page 1 Original 10 Stairs (Pyro-Glitch), Page 2 Sky-Rift Isles (Solaris Angel), Page 3 Lava Underworld (Crowned Reaper), Page 4 Torn-Paper Finale (Shadow Mirror) + Boss Rush in Event Hub; includes Bounce Pads, Moving Platforms, Rising Lava, Patrolling Doodle Minions, and Page Select with Speedrun Medals.
