@@ -97,6 +97,7 @@ export class GameEngine {
   private defeated = false;
   private victoryWinner = '';
   private duelScores = { p1: 0, p2: 0 };
+  private coopRevive = { p1: 0, p2: 0 };
 
   // Scanned 2023 PDF PNGs
   private scans: {
@@ -271,6 +272,7 @@ export class GameEngine {
     this.p2 = null;
     this.defeated = false;
     this.victoryWinner = '';
+    this.coopRevive = { p1: 0, p2: 0 };
     this.bannerTimer = 0;
     this.input.setTouchVisible(true);
 
@@ -297,6 +299,15 @@ export class GameEngine {
       this.spawnNextBoss();
     } else {
       this.p1 = createFighter('p1', this.saved.selectedHero, this.level.spawnP1.x, this.level.spawnP1.y, 1);
+      if (mode === 'coop') {
+        const p2Hero: HeroId =
+          this.saved.p2Hero !== this.saved.selectedHero
+            ? this.saved.p2Hero
+            : this.saved.selectedHero === 'flame'
+              ? 'angel'
+              : 'flame';
+        this.p2 = createFighter('p2', p2Hero, this.level.spawnP1.x - 42, this.level.spawnP1.y, 1);
+      }
       this.bossQueue = [
         { hero: this.level.meta.bossHero, isShadow: this.level.meta.bossIsShadow },
       ];
@@ -306,7 +317,11 @@ export class GameEngine {
       const pageName =
         this.saved.language === 'fr' ? this.level.meta.frName : this.level.meta.enName;
       this.showBanner(
-        mode === 'christmas' ? this.t.christmasTitle.toUpperCase() : pageName.toUpperCase(),
+        mode === 'christmas'
+          ? this.t.christmasTitle.toUpperCase()
+          : mode === 'coop'
+            ? `CO-OP · ${pageName.toUpperCase()}`
+            : pageName.toUpperCase(),
         2.2
       );
     }
@@ -327,7 +342,8 @@ export class GameEngine {
       return;
     }
     const baseHp = this.saved.difficulty === 'nightmare' ? 160 : 115;
-    const hp = entry.isShadow ? Math.round(baseHp * 1.25) : baseHp;
+    const coopMult = this.mode === 'coop' ? 1.55 : 1;
+    const hp = Math.round((entry.isShadow ? baseHp * 1.25 : baseHp) * coopMult);
     this.boss = createFighter(
       'boss',
       entry.hero,
@@ -414,7 +430,8 @@ export class GameEngine {
     this.effects.update(dt);
     if (this.bannerTimer > 0) this.bannerTimer = Math.max(0, this.bannerTimer - rawDt);
 
-    const { p1: c1, p2: c2 } = this.input.sample(this.mode === 'duel' && this.scene === 'playing');
+    const hasP2 = (this.mode === 'duel' || this.mode === 'coop') && this.scene === 'playing';
+    const { p1: c1, p2: c2 } = this.input.sample(hasP2);
 
     if (this.scene === 'archive_reveal') {
       if (this.activeModal) {
@@ -521,24 +538,43 @@ export class GameEngine {
       return;
     }
 
-    // === CAMPAIGN / CHRISTMAS RUN ===
-    updateFighterPhysics(
-      this.p1,
-      c1,
-      this.level.platforms,
-      this.level,
-      dt,
-      this.time,
-      this.sound,
-      this.effects,
-      (stepIdx) => {
-        if (stepIdx > this.highestStep) {
-          this.highestStep = stepIdx;
-          this.sound.playStepNote(stepIdx);
-          this.effects.spawnPopup(this.p1.x + 16, this.p1.y - 12, `${stepIdx + 1}/10`, '#38bdf8', 0.85);
-        }
+    // === CAMPAIGN / CHRISTMAS / CO-OP RUN ===
+    const isCoop = this.mode === 'coop' && this.p2 !== null;
+    const onStep = (stepIdx: number, px: number, py: number) => {
+      if (stepIdx > this.highestStep) {
+        this.highestStep = stepIdx;
+        this.sound.playStepNote(stepIdx);
+        this.effects.spawnPopup(px + 16, py - 12, `${stepIdx + 1}/10`, '#38bdf8', 0.85);
       }
-    );
+    };
+
+    if (this.p1.hp > 0) {
+      updateFighterPhysics(
+        this.p1,
+        c1,
+        this.level.platforms,
+        this.level,
+        dt,
+        this.time,
+        this.sound,
+        this.effects,
+        (s) => onStep(s, this.p1.x, this.p1.y)
+      );
+    }
+
+    if (isCoop && this.p2 && this.p2.hp > 0) {
+      updateFighterPhysics(
+        this.p2,
+        c2,
+        this.level.platforms,
+        this.level,
+        dt,
+        this.time,
+        this.sound,
+        this.effects,
+        (s) => onStep(s, this.p2!.x, this.p2!.y)
+      );
+    }
 
     // Chasm slow-mo style moment when airborne over the gap
     if (
@@ -551,47 +587,108 @@ export class GameEngine {
       this.effects.slowMo(0.28);
     }
 
-    // Fall into chasm OR touch Rising Pixel Lava -> checkpoint respawn with damage
+    // Fall into chasm OR touch Rising Pixel Lava
     const lavaY = getLavaY(this.level, this.levelElapsedSec);
-    if (this.p1.y > this.level.killY || (this.level.meta.hasLava && this.p1.y + this.p1.h > lavaY + 8)) {
-      this.p1.hp = Math.max(0, this.p1.hp - 25);
-      if (this.p1.hp <= 0) {
-        this.defeated = true;
-        this.sound.playHit(true);
-        return;
+    const checkHazard = (f: Fighter) => {
+      if (f.hp <= 0) return;
+      if (f.y > this.level.killY || (this.level.meta.hasLava && f.y + f.h > lavaY + 8)) {
+        f.hp = Math.max(0, f.hp - 25);
+        if (f.hp <= 0) return;
+        f.x = this.summitStarted ? 1960 : this.highestStep >= 5 ? 1120 : this.level.spawnP1.x;
+        f.y = this.summitStarted ? 220 : this.highestStep >= 5 ? 250 : this.level.spawnP1.y;
+        f.vx = 0;
+        f.vy = 0;
+        f.invulnTimer = 1.0;
+        this.effects.shake(8, 0.2);
+        if (this.level.meta.hasLava) {
+          this.effects.spawnPopup(f.x + 16, f.y, 'LAVA!', '#ff5a1f', 1.2);
+        }
       }
-      this.p1.x = this.summitStarted ? 1960 : this.highestStep >= 5 ? 1120 : this.level.spawnP1.x;
-      this.p1.y = this.summitStarted ? 220 : this.highestStep >= 5 ? 250 : this.level.spawnP1.y;
-      this.p1.vx = 0;
-      this.p1.vy = 0;
-      this.p1.invulnTimer = 1.0;
-      this.effects.shake(8, 0.2);
-      if (this.level.meta.hasLava) {
-        this.effects.spawnPopup(this.p1.x + 16, this.p1.y, 'LAVA!', '#ff5a1f', 1.2);
+    };
+    checkHazard(this.p1);
+    if (isCoop && this.p2) checkHazard(this.p2);
+
+    // Co-Op teammate auto-revive (if one is still standing!) & offscreen catch-up
+    if (isCoop && this.p2) {
+      if (this.p1.hp <= 0 && this.p2.hp > 0) {
+        this.coopRevive.p1 += dt;
+        if (this.coopRevive.p1 >= 2.5) {
+          this.coopRevive.p1 = 0;
+          this.p1.hp = Math.round(this.p1.maxHp * 0.65);
+          this.p1.x = this.p2.x - 24;
+          this.p1.y = this.p2.y - 30;
+          this.p1.vx = 0;
+          this.p1.vy = 0;
+          this.p1.invulnTimer = 1.4;
+          this.effects.spawnPopup(this.p1.x + 16, this.p1.y - 12, 'REVIVED!', '#4ade80', 1.2);
+        }
+      } else if (this.p2.hp <= 0 && this.p1.hp > 0) {
+        this.coopRevive.p2 += dt;
+        if (this.coopRevive.p2 >= 2.5) {
+          this.coopRevive.p2 = 0;
+          this.p2.hp = Math.round(this.p2.maxHp * 0.65);
+          this.p2.x = this.p1.x - 24;
+          this.p2.y = this.p1.y - 30;
+          this.p2.vx = 0;
+          this.p2.vy = 0;
+          this.p2.invulnTimer = 1.4;
+          this.effects.spawnPopup(this.p2.x + 16, this.p2.y - 12, 'REVIVED!', '#4ade80', 1.2);
+        }
+      }
+      // Gentle catch-up warp if a teammate falls way behind off-screen
+      if (this.p1.hp > 0 && this.p2.hp > 0 && Math.abs(this.p1.x - this.p2.x) > this.viewW * 0.85) {
+        const leader = this.p1.x > this.p2.x ? this.p1 : this.p2;
+        const trailer = leader === this.p1 ? this.p2 : this.p1;
+        trailer.x = leader.x - 36;
+        trailer.y = leader.y - 24;
+        trailer.vx = 0;
+        trailer.vy = 0;
       }
     }
 
     // Update patrolling Doodle Minions
     if (this.level.minions.length > 0) {
-      updateMinions(this.level.minions, this.p1, dt, this.sound, this.effects);
+      if (this.p1.hp > 0) updateMinions(this.level.minions, this.p1, dt, this.sound, this.effects);
+      if (isCoop && this.p2 && this.p2.hp > 0) {
+        updateMinions(this.level.minions, this.p2, dt, this.sound, this.effects);
+      }
     }
 
-    // Trigger Summit Boss Rush
-    if (!this.summitStarted && this.p1.x >= this.level.summitTriggerX) {
+    // Trigger Summit Boss Rush (either teammate reaching the summit triggers it!)
+    const maxPlayerX = isCoop && this.p2 ? Math.max(this.p1.x, this.p2.x) : this.p1.x;
+    if (!this.summitStarted && maxPlayerX >= this.level.summitTriggerX) {
       this.summitStarted = true;
       this.spawnNextBoss();
     }
 
     // Player attacks
-    triggerHeroAttacks(this.p1, c1, this.boss, this.projectiles, this.sound, this.effects);
+    if (this.p1.hp > 0) {
+      triggerHeroAttacks(this.p1, c1, this.boss, this.projectiles, this.sound, this.effects);
+    }
+    if (isCoop && this.p2 && this.p2.hp > 0) {
+      triggerHeroAttacks(this.p2, c2, this.boss, this.projectiles, this.sound, this.effects);
+    }
 
-    // Boss AI & attacks
-    const fighters: Fighter[] = [this.p1];
+    // Boss AI & attacks (targets closest living player in Co-Op!)
+    const fighters: Fighter[] = [];
+    if (this.p1.hp > 0) fighters.push(this.p1);
+    if (isCoop && this.p2 && this.p2.hp > 0) fighters.push(this.p2);
+
     if (this.boss && this.boss.hp > 0) {
       fighters.push(this.boss);
+      let bossTarget = this.p1;
+      if (isCoop && this.p2) {
+        if (this.p1.hp <= 0) bossTarget = this.p2;
+        else if (
+          this.p2.hp > 0 &&
+          Math.abs(this.p2.x - this.boss.x) < Math.abs(this.p1.x - this.boss.x)
+        ) {
+          bossTarget = this.p2;
+        }
+      }
       const bossCtrl = computeBossAI(
         this.boss,
-        this.p1,
+        bossTarget,
         dt,
         this.saved.difficulty,
         isChristmas
@@ -607,7 +704,7 @@ export class GameEngine {
         this.effects
       );
       const bossDmgMult = this.saved.difficulty === 'nightmare' ? 1.15 : 0.72;
-      triggerHeroAttacks(this.boss, bossCtrl, this.p1, this.projectiles, this.sound, this.effects, bossDmgMult);
+      triggerHeroAttacks(this.boss, bossCtrl, bossTarget, this.projectiles, this.sound, this.effects, bossDmgMult);
 
       // Phase 2 surge on final Shadow Mirror boss!
       if (
@@ -624,23 +721,33 @@ export class GameEngine {
     } else if (this.boss && this.boss.hp <= 0) {
       this.effects.burst(this.boss.x + 17, this.boss.y + 28, '#fde047', 26, 320, 'square');
       this.effects.shake(11, 0.28);
-      this.p1.hp = Math.min(this.p1.maxHp, this.p1.hp + 35); // Heal between bosses
+      this.p1.hp = Math.min(this.p1.maxHp, this.p1.hp + 35);
+      if (isCoop && this.p2) {
+        this.p2.hp = Math.min(this.p2.maxHp, Math.max(35, this.p2.hp + 35));
+      }
       this.bossIndex += 1;
       this.boss = null;
       this.spawnNextBoss();
     }
 
-    updateProjectiles(this.projectiles, fighters, dt, this.sound, this.effects, this.level.minions);
+    updateProjectiles(this.projectiles, fighters, dt, this.sound, this.effects, this.level.minions, isCoop);
 
-    if (this.p1.hp <= 0) {
+    const teamDown = isCoop && this.p2 ? this.p1.hp <= 0 && this.p2.hp <= 0 : this.p1.hp <= 0;
+    if (teamDown) {
       this.defeated = true;
       this.sound.playHit(true);
     }
 
     // Smooth camera follow
+    const focusX =
+      isCoop && this.p2 && this.p2.hp > 0 && this.p1.hp > 0
+        ? (this.p1.x + this.p2.x) * 0.5
+        : isCoop && this.p2 && this.p1.hp <= 0
+          ? this.p2.x
+          : this.p1.x;
     const desiredCamX = this.summitStarted
-      ? Math.max(1820, Math.min(this.level.worldWidth - this.viewW, this.p1.x - this.viewW * 0.38))
-      : Math.max(0, Math.min(this.level.worldWidth - this.viewW, this.p1.x - this.viewW * 0.35));
+      ? Math.max(1820, Math.min(this.level.worldWidth - this.viewW, focusX - this.viewW * 0.38))
+      : Math.max(0, Math.min(this.level.worldWidth - this.viewW, focusX - this.viewW * 0.35));
     this.camX += (desiredCamX - this.camX) * Math.min(1, 7.5 * dt);
     this.camY = Math.max(-80, Math.min(60, (this.p1.y - 340) * 0.18));
   }
@@ -1106,16 +1213,18 @@ export class GameEngine {
       drawMinion(ctx, m, this.time);
     }
 
-    drawHero(ctx, this.p1, this.time, {
-      christmas: isChristmas,
-      graphite: this.saved.useGraphiteSkin,
-      label: this.mode === 'duel' ? 'P1 · SIMON' : undefined,
-    });
+    if (this.p1.hp > 0) {
+      drawHero(ctx, this.p1, this.time, {
+        christmas: isChristmas,
+        graphite: this.saved.useGraphiteSkin,
+        label: this.mode === 'duel' || this.mode === 'coop' ? 'P1 · SIMON' : undefined,
+      });
+    }
 
-    if (this.p2) {
+    if (this.p2 && this.p2.hp > 0) {
       drawHero(ctx, this.p2, this.time, {
         christmas: isChristmas,
-        label: 'P2 · DAD',
+        label: this.saved.language === 'fr' ? 'P2 · PAPA' : 'P2 · DAD',
       });
     }
 
@@ -1181,8 +1290,20 @@ export class GameEngine {
       this.p1.hp,
       this.p1.maxHp,
       HERO_DEFS[this.p1.hero].color,
-      this.mode === 'duel' ? 'P1 SIMON' : this.t.heroes[this.p1.hero].name.toUpperCase()
+      this.mode === 'duel' || this.mode === 'coop' ? 'P1 SIMON' : this.t.heroes[this.p1.hero].name.toUpperCase()
     );
+
+    if (this.mode === 'coop' && this.p2) {
+      drawBar(
+        18,
+        46,
+        230,
+        this.p2.hp,
+        this.p2.maxHp,
+        HERO_DEFS[this.p2.hero].color,
+        this.saved.language === 'fr' ? 'P2 PAPA' : 'P2 DAD'
+      );
+    }
 
     if (this.mode === 'duel' && this.p2) {
       drawBar(w - 248, 18, 230, this.p2.hp, this.p2.maxHp, HERO_DEFS[this.p2.hero].color, 'P2 DAD');
@@ -1224,7 +1345,11 @@ export class GameEngine {
     ctx.font = '700 12px system-ui, sans-serif';
     ctx.textAlign = 'left';
     const helpHint = this.saved.language === 'fr' ? 'H: Aide & Contrôles' : 'H: Help & Controls';
-    ctx.fillText(`${this.t.hudXray}  ·  ${this.t.hudRestart}  ·  ${helpHint}  ·  ${this.t.hudMenu}`, 18, 58);
+    ctx.fillText(
+      `${this.t.hudXray}  ·  ${this.t.hudRestart}  ·  ${helpHint}  ·  ${this.t.hudMenu}`,
+      18,
+      this.mode === 'coop' ? 84 : 58
+    );
     ctx.restore();
 
     // Clear bottom-center combat controls bar (obvious how to shoot, special & dash!)
@@ -1232,7 +1357,7 @@ export class GameEngine {
     const isFr = this.saved.language === 'fr';
     const specReady = this.p1.specialCooldown <= 0;
     const barText =
-      this.mode === 'duel'
+      this.mode === 'duel' || this.mode === 'coop'
         ? isFr
           ? 'J1 (Simon): WASD + F Tirer · G Spécial · Shift Dash   |   J2 (Papa): Flèches + Enter/K Tirer · ./L Spécial · Shift-D Dash'
           : 'P1 (Simon): WASD + F Shoot · G Special · Shift Dash   |   P2 (Dad): Arrows + Enter/K Shoot · ./L Special · R-Shift Dash'
@@ -1452,7 +1577,8 @@ export class GameEngine {
               `;
             }).join('')}
           </div>
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,0.1);">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,0.1);">
+            <button class="btn btn-coop" id="m-quick-coop">🤝 ${isFr ? 'Co-Op : Papa + Simon (Même Équipe)' : 'Co-Op: Dad + Simon (Same Team)'}</button>
             <button class="btn btn-primary" id="m-quick-duel">⚔️ ${this.t.duelTitle}</button>
             <button class="btn btn-christmas" id="m-quick-xmas">🎄 ${this.t.christmasTitle}</button>
           </div>
@@ -1461,6 +1587,10 @@ export class GameEngine {
     `;
 
     this.uiLayer.querySelector('#m-close')?.addEventListener('click', () => this.closeModal());
+    this.uiLayer.querySelector('#m-quick-coop')?.addEventListener('click', () => {
+      this.sound.playPencilClick();
+      this.startRun('coop', 0);
+    });
     this.uiLayer.querySelector('#m-quick-duel')?.addEventListener('click', () => {
       this.sound.playPencilClick();
       this.startRun('duel', 0);
@@ -1535,6 +1665,16 @@ export class GameEngine {
               <div class="settings-sub">${this.t.duelControls}</div>
               <button class="btn btn-primary" id="m-duel">${this.t.startDuel}</button>
             </div>
+            <div class="event-card coop">
+              <span class="badge">${this.saved.language === 'fr' ? '2 JOUEURS · MÊME ÉQUIPE' : '2-PLAYER · SAME TEAM'}</span>
+              <div class="hero-name">🤝 ${this.saved.language === 'fr' ? 'Co-Op : Papa + Simon' : 'Co-Op: Dad + Simon'}</div>
+              <div class="hero-desc">${
+                this.saved.language === 'fr'
+                  ? 'Faites équipe ensemble à travers les 4 pages ! Réanimation auto si un coéquipier tombe.'
+                  : 'Team up together across all 4 pages! Auto-revive if a teammate goes down.'
+              }</div>
+              <button class="btn btn-coop" id="m-coop">${this.saved.language === 'fr' ? 'Jouer en Co-Op' : 'Start Co-Op Team'}</button>
+            </div>
             <div class="event-card bossrush">
               <span class="badge">${this.saved.language === 'fr' ? 'DÉFI SPEEDRUN · 3 BOSS D’AFFILÉE' : 'SPEEDRUN CHALLENGE · 3 BOSSES IN A ROW'}</span>
               <div class="hero-name">🔥 ${this.saved.language === 'fr' ? 'Boss Rush du Sommet' : 'Summit Boss Rush'}</div>
@@ -1553,6 +1693,7 @@ export class GameEngine {
     this.uiLayer.querySelector('#m-close')?.addEventListener('click', () => this.closeModal());
     this.uiLayer.querySelector('#m-xmas')?.addEventListener('click', () => this.startRun('christmas', 0));
     this.uiLayer.querySelector('#m-duel')?.addEventListener('click', () => this.startRun('duel', 0));
+    this.uiLayer.querySelector('#m-coop')?.addEventListener('click', () => this.startRun('coop', 0));
     this.uiLayer.querySelector('#m-bossrush')?.addEventListener('click', () => this.startRun('boss_rush', 0));
   }
 
@@ -1947,7 +2088,9 @@ export class GameEngine {
     const rank =
       this.runTimeMs < 38000 ? 'SSS' : this.runTimeMs < 55000 ? 'S' : this.runTimeMs < 80000 ? 'A' : 'B';
 
-    const hasNextPage = this.mode === 'campaign' && this.currentLevelIdx < LEVEL_METAS.length - 1;
+    const hasNextPage =
+      (this.mode === 'campaign' || this.mode === 'coop') &&
+      this.currentLevelIdx < LEVEL_METAS.length - 1;
     const isFr = this.saved.language === 'fr';
     const nextLabel = isFr ? `Page Suivante (${this.currentLevelIdx + 2}/4) ▶` : `Next Page (${this.currentLevelIdx + 2}/4) ▶`;
 
@@ -1971,7 +2114,7 @@ export class GameEngine {
       </div>
     `;
 
-    this.uiLayer.querySelector('#m-next')?.addEventListener('click', () => this.startRun('campaign', this.currentLevelIdx + 1));
+    this.uiLayer.querySelector('#m-next')?.addEventListener('click', () => this.startRun(this.mode, this.currentLevelIdx + 1));
     this.uiLayer.querySelector('#m-card')?.addEventListener('click', () => this.downloadVictoryCard(rank));
     this.uiLayer.querySelector('#m-again')?.addEventListener('click', () => this.startRun(this.mode, this.currentLevelIdx));
     this.uiLayer.querySelector('#m-menu')?.addEventListener('click', () => this.returnToMenu());

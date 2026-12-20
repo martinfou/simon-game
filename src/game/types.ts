@@ -6,7 +6,7 @@ export type Language = 'en' | 'fr';
 
 export type MusicTrackId = 'auto' | 'sketchbook' | 'arcade' | 'boss' | 'christmas' | 'chillwave';
 
-export type GameMode = 'campaign' | 'christmas' | 'duel' | 'boss_rush';
+export type GameMode = 'campaign' | 'christmas' | 'duel' | 'boss_rush' | 'coop';
 
 export type SceneId = 'archive_reveal' | 'main_menu' | 'playing';
 

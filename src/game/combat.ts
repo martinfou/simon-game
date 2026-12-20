@@ -403,7 +403,8 @@ export function updateProjectiles(
   dt: number,
   sound: SoundEngine,
   effects: EffectsManager,
-  minions: Minion[] = []
+  minions: Minion[] = [],
+  coop = false
 ): void {
   for (let i = projectiles.length - 1; i >= 0; i--) {
     const p = projectiles[i];
@@ -431,7 +432,11 @@ export function updateProjectiles(
 
     // Gentle homing for Flame Glitch pixel squares
     if (p.kind === 'ember_square') {
-      const enemy = fighters.find((f) => f.slot !== p.owner && f.hp > 0);
+      const enemy = fighters.find((f) => {
+        if (f.slot === p.owner || f.hp <= 0) return false;
+        if (coop && p.owner !== 'boss' && f.slot !== 'boss') return false;
+        return true;
+      });
       if (enemy) {
         const dx = enemy.x + enemy.w / 2 - p.x;
         const dy = enemy.y + enemy.h / 2 - p.y;
@@ -448,6 +453,7 @@ export function updateProjectiles(
     let consumed = false;
     for (const f of fighters) {
       if (f.slot === p.owner || f.hp <= 0 || f.invulnTimer > 0) continue;
+      if (coop && p.owner !== 'boss' && f.slot !== 'boss') continue;
       const cx = f.x + f.w / 2;
       const cy = f.y + f.h / 2;
       if (Math.abs(cx - p.x) < f.w * 0.55 + p.radius && Math.abs(cy - p.y) < f.h * 0.55 + p.radius) {
