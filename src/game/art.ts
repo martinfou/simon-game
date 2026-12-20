@@ -449,17 +449,11 @@ export function drawLevelWorld(
   ctx.stroke();
   ctx.restore();
 
-  // X-Ray Sketch Mode (TAB) — OR persistent 180° upside-down drawing on Page 5!
-  if ((opts.xray || level.meta.upsideDown) && opts.levelScanImg && opts.levelScanImg.complete) {
+  // X-Ray Sketch Mode (TAB): overlay the original level scan
+  if (opts.xray && opts.levelScanImg && opts.levelScanImg.complete) {
     ctx.save();
-    ctx.globalAlpha = opts.xray ? 0.48 : 0.24;
-    if (level.meta.upsideDown) {
-      ctx.translate(120 + 2550 / 2, 40 + 740 / 2);
-      ctx.rotate(Math.PI);
-      ctx.drawImage(opts.levelScanImg, -2550 / 2, -740 / 2, 2550, 740);
-    } else {
-      ctx.drawImage(opts.levelScanImg, 120, 40, 2550, 740);
-    }
+    ctx.globalAlpha = 0.42;
+    ctx.drawImage(opts.levelScanImg, 120, 40, 2550, 740);
     ctx.restore();
   }
 

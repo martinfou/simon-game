@@ -1874,7 +1874,7 @@ export class GameEngine {
 
     drawLevelWorld(g, lvl, this.time, {
       christmas: false,
-      xray: lvl.meta.id === 0 || Boolean(lvl.meta.upsideDown),
+      xray: lvl.meta.id === 0,
       levelScanImg: this.scans.level,
       highestStep: 9,
     });
