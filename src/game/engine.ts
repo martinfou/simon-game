@@ -275,9 +275,11 @@ export class GameEngine {
         if (this.activeModal) return;
         const pb = this.revealPlayBox;
         this.revealPlayHover = mx >= pb.x && mx <= pb.x + pb.w && my >= pb.y && my <= pb.y + pb.h;
+        const wasHeaderHover = this.revealHeaderHover;
         this.revealHeaderHover =
           my >= 12 && my <= Math.max(210, this.viewH * 0.32) && Math.abs(mx - this.viewW / 2) <= Math.min(390, this.viewW * 0.45);
-        if (this.revealHeaderHover) {
+        if (this.revealHeaderHover && !wasHeaderHover) {
+          this.revealSecretToast = 1.0;
           this.eggs.found.add('reveal_hint');
         }
         let found = -1;
@@ -322,9 +324,9 @@ export class GameEngine {
           this.triggerRevealTransition();
           return;
         }
-        // Secret click on the top badge reveals a cheeky Dad Easter-egg hint!
+        // Secret click on the top badge reveals a cheeky Dad Easter-egg hint for 1 second!
         if (my < Math.max(55, this.viewH * 0.1) && Math.abs(mx - this.viewW / 2) < 180) {
-          this.revealSecretToast = 5.0;
+          this.revealSecretToast = 1.0;
           this.eggs.found.add('reveal_hint');
           this.sound.playPencilClick();
           return;
@@ -1011,7 +1013,7 @@ export class GameEngine {
     ctx.font = 'italic 600 15px Georgia, "Times New Roman", serif';
     this.drawWrappedText(ctx, this.t.archiveSub, w / 2, Math.max(98, h * 0.165), Math.min(760, w - 56), 21);
 
-    if (this.revealSecretToast > 0 || this.revealHeaderHover) {
+    if (this.revealSecretToast > 0) {
       ctx.save();
       const toastW = Math.min(580, w - 32);
       const toastY = Math.max(206, h * 0.305);
