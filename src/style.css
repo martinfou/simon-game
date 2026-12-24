@@ -701,52 +701,27 @@ body,
   margin-left: 3px;
 }
 
-/* Portrait gate: the game is a landscape design, phones must rotate. */
-#rotate-gate {
+/* Fullscreen pill: hides the browser URL bar on phones (touch layout only). */
+.fs-btn {
   display: none;
-  position: fixed;
-  inset: 0;
-  z-index: 60;
-  background: #0d0f18;
-  align-items: center;
-  justify-content: center;
-  padding: 28px;
-  text-align: center;
-}
-
-#rotate-gate.visible {
-  display: flex;
-}
-
-.rotate-card {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 14px;
-  max-width: 310px;
-}
-
-.rotate-icon {
-  font-size: 56px;
-  animation: rotateHint 2.4s ease-in-out infinite;
-}
-
-@keyframes rotateHint {
-  0%, 30% { transform: rotate(0deg); }
-  60%, 100% { transform: rotate(-90deg); }
-}
-
-.rotate-title {
-  font-size: 1.35rem;
-  font-weight: 800;
-  letter-spacing: 0.03em;
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 40;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 2px solid rgba(253, 224, 71, 0.65);
+  background: rgba(15, 23, 42, 0.85);
   color: #fde047;
+  font-weight: 800;
+  font-size: 0.78rem;
+  cursor: pointer;
+  pointer-events: auto;
+  backdrop-filter: blur(4px);
 }
 
-.rotate-sub {
-  font-size: 0.95rem;
-  line-height: 1.45;
-  color: #cbd5e1;
+.fs-btn.visible {
+  display: block;
 }
 
 /* Phone landscape (short viewport): compact the floating HUD buttons and pads. */
@@ -805,5 +780,40 @@ body,
     width: 54px;
     height: 54px;
     font-size: 0.78rem;
+  }
+}
+
+/* Portrait phone: the game plays vertically in a 560-unit wide column. */
+@media (orientation: portrait) {
+  .touch-pad {
+    bottom: 14px;
+    gap: 8px;
+  }
+
+  .touch-pad.left {
+    left: 10px;
+  }
+
+  .touch-pad.right {
+    right: 10px;
+  }
+
+  .touch-btn {
+    width: 54px;
+    height: 54px;
+    font-size: 0.76rem;
+  }
+
+  .hud-top-btns {
+    top: 84px;
+    right: 6px;
+    gap: 6px;
+  }
+
+  .hud-help-btn,
+  .hud-music-btn {
+    padding: 5px 10px;
+    font-size: 0.7rem;
+    border-width: 1.5px;
   }
 }

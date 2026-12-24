@@ -68,6 +68,8 @@ export class GameEngine {
   private renderScale = 1;
   private offsetX = 0;
   private offsetY = 0;
+  private fsShown = false;
+  private portrait = false;
   private time = 0;
   private revealAwakened = false;
   private revealHoveredCard = -1;
@@ -156,6 +158,10 @@ export class GameEngine {
     this.input.bindCanvasMouse(canvas, () => this.scene === 'playing' && !this.activeModal);
     this.bindPointerEvents();
     this.bindEasterEggListener();
+    document.getElementById('fs-btn')?.addEventListener('click', () => void this.enterFullscreen());
+    document.addEventListener('fullscreenchange', () => {
+      this.updateChrome();
+    });
     this.resize();
     window.addEventListener('resize', () => this.resize());
   }
@@ -177,9 +183,10 @@ export class GameEngine {
     this.canvas.width = Math.floor(cssW * dpr);
     this.canvas.height = Math.floor(cssH * dpr);
 
-    // Desktop windows keep the raw 1:1 layout. Phones, tablets and other
-    // non-desktop viewports render the fixed 1280x720 design scaled to fit
-    // (letterboxed), so every screen keeps its intended layout.
+    // Desktop windows keep the raw 1:1 layout. Phones and tablets render the
+    // fixed design scaled: landscape fits the 1280x720 design, portrait keeps a
+    // 560-unit wide column (so the sprites and buttons stay big) and lets the
+    // height follow the screen.
     const desktop = cssW >= 1000 && cssW / cssH >= 1.35;
     if (desktop) {
       this.renderScale = 1;
@@ -187,6 +194,13 @@ export class GameEngine {
       this.offsetY = 0;
       this.viewW = cssW;
       this.viewH = cssH;
+    } else if (cssH > cssW) {
+      const s = cssW / 480;
+      this.renderScale = s;
+      this.viewW = 480;
+      this.viewH = cssH / s;
+      this.offsetX = 0;
+      this.offsetY = 0;
     } else {
       const s = Math.min(cssW / 1280, cssH / 720);
       this.renderScale = s;
@@ -203,7 +217,8 @@ export class GameEngine {
       dpr * this.offsetX,
       dpr * this.offsetY
     );
-    this.updateRotateGate(cssW, cssH);
+    this.portrait = this.viewH > this.viewW * 1.15;
+    this.updateChrome();
   }
 
   /** CSS-pixel pointer coordinates -> design-space coordinates. */
@@ -213,25 +228,6 @@ export class GameEngine {
       x: (clientX - rect.left - this.offsetX) / this.renderScale,
       y: (clientY - rect.top - this.offsetY) / this.renderScale,
     };
-  }
-
-  /** Portrait phones get a "turn your phone" gate: the game is a landscape design. */
-  private updateRotateGate(cssW: number, cssH: number): void {
-    const gate = document.getElementById('rotate-gate');
-    if (!gate) return;
-    const coarse = window.matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
-    const portrait = cssH > cssW;
-    const show = coarse && portrait && cssW < 900;
-    gate.classList.toggle('visible', show);
-    const fr = this.saved.language === 'fr';
-    const title = gate.querySelector('.rotate-title');
-    const sub = gate.querySelector('.rotate-sub');
-    if (title) title.textContent = fr ? 'Tourne ton téléphone' : 'Turn your phone';
-    if (sub) {
-      sub.textContent = fr
-        ? 'Le jeu se joue en paysage. Tourne l\u2019appareil pour continuer.'
-        : 'This game is played in landscape. Rotate your device to continue.';
-    }
   }
 
   private bindEasterEggListener(): void {
@@ -844,7 +840,7 @@ export class GameEngine {
         }
       }
       // Gentle catch-up warp if a teammate falls way behind off-screen
-      if (this.p1.hp > 0 && this.p2.hp > 0 && Math.abs(this.p1.x - this.p2.x) > this.viewW * 0.85) {
+      if (this.p1.hp > 0 && this.p2.hp > 0 && Math.abs(this.p1.x - this.p2.x) > Math.max(900, this.viewW * 0.85)) {
         const leader = this.p1.x > this.p2.x ? this.p1 : this.p2;
         const trailer = leader === this.p1 ? this.p2 : this.p1;
         trailer.x = leader.x - 36;
@@ -957,7 +953,12 @@ export class GameEngine {
       ? Math.max(1820, Math.min(this.level.worldWidth - this.viewW, focusX - this.viewW * 0.38))
       : Math.max(0, Math.min(this.level.worldWidth - this.viewW, focusX - this.viewW * 0.35));
     this.camX += (desiredCamX - this.camX) * Math.min(1, 7.5 * dt);
-    this.camY = Math.max(-80, Math.min(60, (this.p1.y - 340) * 0.18));
+    if (this.portrait) {
+      // Keep the whole level in the tall column, with room for the pads below.
+      this.camY = Math.min(0, -(this.viewH - this.level.worldHeight) * 0.22);
+    } else {
+      this.camY = Math.max(-80, Math.min(60, (this.p1.y - 340) * 0.18));
+    }
   }
 
   private returnToMenu(): void {
@@ -989,6 +990,58 @@ export class GameEngine {
 
     this.effects.renderScreenFlash(ctx, w, h);
     ctx.restore();
+    this.updateChrome();
+  }
+
+  /** True when the fixed 1280x720 design is being shown small (phone / tablet). */
+  private get phoneLayout(): boolean {
+    return this.input.touchActive && (this.renderScale < 0.85 || this.portrait);
+  }
+
+  /** Largest font size (<= start) that fits `text` inside maxW on the current ctx. */
+  private fitFontSize(
+    ctx: CanvasRenderingContext2D,
+    text: string,
+    weight: string,
+    start: number,
+    maxW: number,
+    family = 'system-ui, sans-serif'
+  ): number {
+    let size = start;
+    ctx.font = `${weight} ${size}px ${family}`;
+    while (size > 11 && ctx.measureText(text).width > maxW) {
+      size -= 1;
+      ctx.font = `${weight} ${size}px ${family}`;
+    }
+    return size;
+  }
+
+  /**
+   * DOM chrome that depends on the scene: the fullscreen pill hides the
+   * browser URL bar on phones, and it gives way to the in-game HUD buttons.
+   */
+  private updateChrome(): void {
+    const show = this.input.touchActive && !document.fullscreenElement && this.scene !== 'playing';
+    if (this.fsShown === show) return;
+    const btn = document.getElementById('fs-btn');
+    if (btn) btn.classList.toggle('visible', show);
+    this.fsShown = show;
+  }
+
+  private async enterFullscreen(): Promise<void> {
+    try {
+      const el = document.documentElement as HTMLElement & { requestFullscreen?: (o?: FullscreenOptions) => Promise<void> };
+      await el.requestFullscreen?.({ navigationUI: 'hide' });
+    } catch {
+      /* browser refused the gesture: the game still plays windowed */
+    }
+    try {
+      const orientation = screen.orientation as ScreenOrientation & { lock?: (o: string) => Promise<void> };
+      await orientation?.lock?.('landscape');
+    } catch {
+      /* orientation lock is Android-only; iPhone keeps its own rotation */
+    }
+    this.updateChrome();
   }
 
   private renderArchiveReveal(ctx: CanvasRenderingContext2D, w: number, h: number): void {
@@ -1011,11 +1064,15 @@ export class GameEngine {
 
     // Fanned scans with smooth hover-to-zoom!
     const isFr = this.saved.language === 'fr';
+    const ph = this.phoneLayout;
+    const pt = this.portrait;
+    const cardDx = pt ? 62 : ph ? 320 : Math.min(250, w * 0.25);
+    const cardCy = pt ? 676 : ph ? h * 0.585 : h * 0.6;
     const items = [
       {
         img: this.scans.menu,
         rot: -0.1,
-        dx: -Math.min(250, w * 0.25),
+        dx: -cardDx,
         dy: 10,
         label: isFr ? 'Menu Principal' : 'Main Menu Sketch',
       },
@@ -1029,12 +1086,12 @@ export class GameEngine {
       {
         img: this.scans.characters,
         rot: 0.11,
-        dx: Math.min(250, w * 0.25),
+        dx: cardDx,
         dy: 12,
         label: isFr ? 'Tes 3 Héros' : 'Your 3 Heroes Sketch',
       },
     ];
-    const baseW = Math.min(245, w * 0.27);
+    const baseW = pt ? Math.min(380, w * 0.62) : ph ? Math.min(320, w * 0.3) : Math.min(245, w * 0.27);
     const baseH = baseW * 0.88;
     const floatY = Math.sin(this.time * 2.2) * 4;
 
@@ -1045,27 +1102,41 @@ export class GameEngine {
       const cw = (baseW + 16) * scale;
       const ch = (baseH + 34) * scale;
       const cx = w / 2 + item.dx * (1 - z * 0.72);
-      const cy = h * 0.6 + item.dy * (1 - z) + floatY * (1 - z);
+      const cy = cardCy + item.dy * (1 - z) + floatY * (1 - z);
       return { x: cx - cw / 2, y: cy - ch / 2, w: cw, h: ch };
     });
 
     // Copy header + wrapped heartfelt letter from Dad
     ctx.textAlign = 'center';
     ctx.fillStyle = this.revealHeaderHover ? '#7c5cff' : '#dc2626';
-    ctx.font = '800 12px system-ui, sans-serif';
-    ctx.fillText(
-      this.revealHeaderHover ? `✦ ${this.t.archiveBadge} ✦` : this.t.archiveBadge,
-      w / 2,
-      Math.max(32, h * 0.065)
-    );
+    const badgeText = this.revealHeaderHover ? `✦ ${this.t.archiveBadge} ✦` : this.t.archiveBadge;
+    const badgeSize = pt ? this.fitFontSize(ctx, badgeText, '800', 17, w - 40) : ph ? 16 : 12;
+    ctx.font = `800 ${badgeSize}px system-ui, sans-serif`;
+    ctx.fillText(badgeText, w / 2, pt ? 68 : ph ? 42 : Math.max(32, h * 0.065));
 
     ctx.fillStyle = '#0f172a';
-    ctx.font = `900 ${Math.min(40, Math.max(26, w * 0.036))}px system-ui, sans-serif`;
-    ctx.fillText(this.t.archiveHeadline, w / 2, Math.max(70, h * 0.125));
+    const headSize = pt
+      ? this.fitFontSize(ctx, this.t.archiveHeadline, '900', 50, w - 36)
+      : ph
+        ? this.fitFontSize(ctx, this.t.archiveHeadline, '900', 54, w - 36)
+        : Math.min(40, Math.max(26, w * 0.036));
+    ctx.font = `900 ${headSize}px system-ui, sans-serif`;
+    ctx.fillText(this.t.archiveHeadline, w / 2, pt ? 120 : ph ? 96 : Math.max(70, h * 0.125));
 
     ctx.fillStyle = '#1e293b';
-    ctx.font = 'italic 600 15px Georgia, "Times New Roman", serif';
-    this.drawWrappedText(ctx, this.t.archiveSub, w / 2, Math.max(98, h * 0.165), Math.min(760, w - 56), 21);
+    ctx.font = pt
+      ? 'italic 600 22px Georgia, "Times New Roman", serif'
+      : ph
+        ? 'italic 600 22px Georgia, "Times New Roman", serif'
+        : 'italic 600 15px Georgia, "Times New Roman", serif';
+    this.drawWrappedText(
+      ctx,
+      this.t.archiveSub,
+      w / 2,
+      pt ? 152 : ph ? 130 : Math.max(98, h * 0.165),
+      pt ? Math.min(516, w - 40) : ph ? Math.min(1150, w - 60) : Math.min(760, w - 56),
+      pt ? 32 : ph ? 31 : 21
+    );
 
     if (this.revealSecretToast > 0) {
       ctx.save();
@@ -1079,7 +1150,7 @@ export class GameEngine {
       ctx.fill();
       ctx.stroke();
       ctx.fillStyle = '#fde047';
-      ctx.font = '700 13px system-ui, sans-serif';
+      ctx.font = ph ? '700 16px system-ui, sans-serif' : '700 13px system-ui, sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(
@@ -1091,9 +1162,9 @@ export class GameEngine {
       );
       ctx.restore();
     }
-    const pbW = 210;
-    const pbH = 54;
-    this.revealPlayBox = { x: w / 2 - pbW / 2, y: h - 104, w: pbW, h: pbH };
+    const pbW = pt ? 340 : ph ? 320 : 210;
+    const pbH = pt ? 96 : ph ? 80 : 54;
+    this.revealPlayBox = { x: w / 2 - pbW / 2, y: pt ? h - 152 : ph ? h - 124 : h - 104, w: pbW, h: pbH };
     const pb = this.revealPlayBox;
 
     ctx.save();
@@ -1111,7 +1182,7 @@ export class GameEngine {
     ctx.stroke();
     ctx.shadowBlur = 0;
     ctx.fillStyle = '#ffffff';
-    ctx.font = '900 24px system-ui, sans-serif';
+    ctx.font = pt ? '900 38px system-ui, sans-serif' : ph ? '900 32px system-ui, sans-serif' : '900 24px system-ui, sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText('PLAY', pb.x + pb.w / 2, pb.y + pb.h / 2 + 1);
@@ -1119,9 +1190,19 @@ export class GameEngine {
 
     ctx.save();
     ctx.fillStyle = '#475569';
-    ctx.font = '700 13px system-ui, sans-serif';
+    const skipText = pt
+      ? this.saved.language === 'fr'
+        ? 'Tape un dessin pour le voir en grand'
+        : 'Tap a drawing to open it full screen'
+      : this.t.archiveSkip;
+    const skipSize = pt
+      ? this.fitFontSize(ctx, skipText, '700', 19, w - 26)
+      : ph
+        ? this.fitFontSize(ctx, this.t.archiveSkip, '700', 16, w - 26)
+        : 13;
+    ctx.font = `700 ${skipSize}px system-ui, sans-serif`;
     ctx.textAlign = 'center';
-    ctx.fillText(this.t.archiveSkip, w / 2, h - 26);
+    ctx.fillText(skipText, w / 2, pt ? h - 28 : ph ? h - 18 : h - 26);
     ctx.restore();
 
     // Draw cards sorted so the hovered/zooming card renders cleanly on top!
@@ -1131,7 +1212,7 @@ export class GameEngine {
       const z = this.revealCardZoom[idx];
       const scale = 1 + z * 0.95;
       const cx = w / 2 + item.dx * (1 - z * 0.72);
-      const cy = h * 0.6 + item.dy * (1 - z) + floatY * (1 - z);
+      const cy = cardCy + item.dy * (1 - z) + floatY * (1 - z);
       const rot = item.rot * (1 - z);
 
       ctx.save();
@@ -1154,9 +1235,9 @@ export class GameEngine {
       }
 
       ctx.fillStyle = '#334155';
-      ctx.font = '700 12px system-ui, sans-serif';
+      ctx.font = pt ? '700 19px system-ui, sans-serif' : ph ? '700 17px system-ui, sans-serif' : '700 12px system-ui, sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText(item.label, 0, baseH / 2 + 16);
+      ctx.fillText(item.label, 0, baseH / 2 + (pt ? 20 : 16));
       ctx.restore();
     }
   }
@@ -1198,22 +1279,27 @@ export class GameEngine {
     }
 
     // Build exact hitboxes matching Simon's menu-2023.png layout!
+    const port = this.portrait;
     const eventW = Math.min(210, w * 0.34);
-    const eventH = 62;
-    const titleW = Math.min(520, w * 0.72);
-    const titleH = 88;
+    const eventH = port ? 56 : 62;
+    const eventY = port ? 68 : 18;
+    const titleW = port ? Math.min(520, w * 0.7) : Math.min(520, w * 0.72);
+    const titleH = port ? 78 : 88;
+    const titleY = port ? h * 0.34 : h * 0.31;
     const playW = Math.min(310, w * 0.52);
-    const playH = 74;
-    const iconSize = 62;
+    const playH = port ? 84 : 74;
+    const iconSize = port ? 54 : 62;
+    const iconX = w - iconSize - (port ? 16 : 26);
+    const iconY = port ? h * 0.33 : h * 0.30;
 
     this.menuHitboxes = [
-      { id: 'event', x: w / 2 - eventW / 2, y: 18, w: eventW, h: eventH },
-      { id: 'title', x: w / 2 - titleW / 2, y: h * 0.31, w: titleW, h: titleH },
-      { id: 'play', x: w / 2 - playW / 2, y: h * 0.31 + titleH + 28, w: playW, h: playH },
-      { id: 'character', x: w - iconSize - 26, y: h * 0.30, w: iconSize, h: iconSize },
-      { id: 'settings', x: w - iconSize - 26, y: h * 0.30 + iconSize + 16, w: iconSize, h: iconSize },
-      { id: 'help', x: w - iconSize - 26, y: h * 0.30 + (iconSize + 16) * 2, w: iconSize, h: iconSize },
-      { id: 'music', x: 18, y: 18, w: 220, h: 38 },
+      { id: 'event', x: w / 2 - eventW / 2, y: eventY, w: eventW, h: eventH },
+      { id: 'title', x: w / 2 - titleW / 2, y: titleY, w: titleW, h: titleH },
+      { id: 'play', x: w / 2 - playW / 2, y: titleY + titleH + (port ? 32 : 28), w: playW, h: playH },
+      { id: 'character', x: iconX, y: iconY, w: iconSize, h: iconSize },
+      { id: 'settings', x: iconX, y: iconY + iconSize + 14, w: iconSize, h: iconSize },
+      { id: 'help', x: iconX, y: iconY + (iconSize + 14) * 2, w: iconSize, h: iconSize },
+      { id: 'music', x: port ? 14 : 18, y: port ? 14 : 18, w: port ? 236 : 220, h: port ? 40 : 38 },
     ];
 
     // 1. Top EVENT box (matching Simon's drawing!)
@@ -1236,8 +1322,8 @@ export class GameEngine {
     ctx.fillText('EVENT', ev.x + ev.w / 2, ev.y + ev.h / 2);
     // Tiny festive badge dot
     ctx.fillStyle = '#fde047';
-    ctx.font = '800 10px system-ui, sans-serif';
-    ctx.fillText('★ CHRISTMAS + 1v1', ev.x + ev.w / 2, ev.y + ev.h + 14);
+    ctx.font = port ? '800 13px system-ui, sans-serif' : '800 10px system-ui, sans-serif';
+    ctx.fillText('★ CHRISTMAS + 1v1', ev.x + ev.w / 2, ev.y + ev.h + (port ? 16 : 14));
     ctx.restore();
 
     // 2. "Main menu" handwritten label + Editable Blank Title Pill
@@ -1371,7 +1457,7 @@ export class GameEngine {
     ctx.fill();
     ctx.stroke();
     ctx.fillStyle = '#e0f2fe';
-    ctx.font = '800 13px system-ui, sans-serif';
+    ctx.font = port ? '800 12px system-ui, sans-serif' : '800 13px system-ui, sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(`♪ ${this.getTrackLabel(this.saved.musicTrack)}`, mu.x + mu.w / 2, mu.y + mu.h / 2);
@@ -1439,9 +1525,14 @@ export class GameEngine {
     // Best time & subtle bottom hint
     ctx.save();
     ctx.fillStyle = '#94a3b8';
-    ctx.font = '600 13px system-ui, sans-serif';
+    ctx.font = port ? '600 15px system-ui, sans-serif' : '600 13px system-ui, sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText(this.t.menuHint, w / 2, h - 18);
+    const hintText = port
+      ? this.saved.language === 'fr'
+        ? 'Tape le titre pour le renommer'
+        : 'Tap the title to rename it'
+      : this.t.menuHint;
+    ctx.fillText(hintText, w / 2, h - 18);
     if (this.saved.bestTimeMs !== null) {
       ctx.fillStyle = '#fde047';
       ctx.textAlign = 'left';
@@ -1547,10 +1638,17 @@ export class GameEngine {
       ctx.restore();
     };
 
+    // Portrait phones: narrower bars on the top row, title and timer on a
+    // second row so nothing collides in the 560-unit wide column.
+    const port = this.portrait;
+    const barW = port ? 190 : 230;
+    const barY = port ? 12 : 18;
+    const coop = this.mode === 'coop' && !!this.p2;
+
     drawBar(
-      18,
-      18,
-      230,
+      port ? 14 : 18,
+      barY,
+      barW,
       this.p1.hp,
       this.p1.maxHp,
       HERO_DEFS[this.p1.hero].color,
@@ -1559,9 +1657,9 @@ export class GameEngine {
 
     if (this.mode === 'coop' && this.p2) {
       drawBar(
-        18,
-        46,
-        230,
+        port ? 14 : 18,
+        barY + (port ? 26 : 28),
+        barW,
         this.p2.hp,
         this.p2.maxHp,
         HERO_DEFS[this.p2.hero].color,
@@ -1570,12 +1668,12 @@ export class GameEngine {
     }
 
     if (this.mode === 'duel' && this.p2) {
-      drawBar(w - 248, 18, 230, this.p2.hp, this.p2.maxHp, HERO_DEFS[this.p2.hero].color, 'P2 DAD');
+      drawBar(w - (port ? 204 : 248), barY, barW, this.p2.hp, this.p2.maxHp, HERO_DEFS[this.p2.hero].color, 'P2 DAD');
       ctx.save();
       ctx.textAlign = 'center';
       ctx.fillStyle = '#fde047';
-      ctx.font = '900 24px system-ui, sans-serif';
-      ctx.fillText(`SIMON ${this.duelScores.p1}  —  ${this.duelScores.p2} DAD`, w / 2, 36);
+      ctx.font = port ? '900 22px system-ui, sans-serif' : '900 24px system-ui, sans-serif';
+      ctx.fillText(`SIMON ${this.duelScores.p1}  —  ${this.duelScores.p2} DAD`, w / 2, port ? 64 : 36);
       ctx.restore();
     } else {
       // Page Name & Speedrun Timer
@@ -1585,21 +1683,23 @@ export class GameEngine {
           : this.saved.language === 'fr'
             ? this.level.meta.frName.toUpperCase()
             : this.level.meta.enName.toUpperCase();
+      const labelY = port ? (coop ? 68 : 46) : 24;
+      const timeY = port ? (coop ? 92 : 70) : 48;
       ctx.save();
       ctx.textAlign = 'center';
       ctx.fillStyle = '#e2e8f0';
       ctx.font = '800 13px system-ui, sans-serif';
-      ctx.fillText(pageLabel, w / 2, 24);
+      ctx.fillText(pageLabel, w / 2, labelY);
       ctx.fillStyle = '#fde047';
       ctx.font = '900 22px monospace';
-      ctx.fillText(formatTime(this.runTimeMs), w / 2, 48);
+      ctx.fillText(formatTime(this.runTimeMs), w / 2, timeY);
       ctx.restore();
 
       if (this.boss && this.boss.hp > 0) {
         const bName = this.boss.isShadowMirror
           ? `SHADOW ${this.t.heroes[this.boss.hero].name.toUpperCase()}`
           : this.t.heroes[this.boss.hero].name.toUpperCase();
-        drawBar(w - 268, 18, 250, this.boss.hp, this.boss.maxHp, '#ff4d8d', `BOSS: ${bName}`);
+        drawBar(w - (port ? 204 : 268), barY, port ? 190 : 250, this.boss.hp, this.boss.maxHp, '#ff4d8d', `BOSS: ${bName}`);
       }
     }
 
