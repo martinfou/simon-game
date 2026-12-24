@@ -70,6 +70,8 @@ export class GameEngine {
   private offsetY = 0;
   private fsShown = false;
   private portrait = false;
+  /** Safe-area insets in CSS px (notch / home indicator), read from env(). */
+  private safe = { t: 0, r: 0, b: 0, l: 0 };
   private time = 0;
   private revealAwakened = false;
   private revealHoveredCard = -1;
@@ -218,7 +220,25 @@ export class GameEngine {
       dpr * this.offsetY
     );
     this.portrait = this.viewH > this.viewW * 1.15;
+    this.measureSafeArea();
     this.updateChrome();
+  }
+
+  /** Reads the display-cutout insets (notch / rounded corners) once per resize. */
+  private measureSafeArea(): void {
+    const probe = document.createElement('div');
+    probe.style.cssText =
+      'position:fixed;top:0;left:0;width:0;height:0;visibility:hidden;pointer-events:none;' +
+      'padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);';
+    document.body.appendChild(probe);
+    const cs = getComputedStyle(probe);
+    this.safe = {
+      t: parseFloat(cs.paddingTop) || 0,
+      r: parseFloat(cs.paddingRight) || 0,
+      b: parseFloat(cs.paddingBottom) || 0,
+      l: parseFloat(cs.paddingLeft) || 0,
+    };
+    probe.remove();
   }
 
   /** CSS-pixel pointer coordinates -> design-space coordinates. */
@@ -1683,9 +1703,12 @@ export class GameEngine {
     const barW = port ? 190 : 230;
     const barY = port ? 12 : 18;
     const coop = this.mode === 'coop' && !!this.p2;
+    // Keep the HUD clear of the camera cutout when the page runs edge-to-edge.
+    const insetL = this.safe.l / this.renderScale;
+    const insetR = this.safe.r / this.renderScale;
 
     drawBar(
-      port ? 14 : 18,
+      (port ? 14 : 18) + insetL,
       barY,
       barW,
       this.p1.hp,
@@ -1696,7 +1719,7 @@ export class GameEngine {
 
     if (this.mode === 'coop' && this.p2) {
       drawBar(
-        port ? 14 : 18,
+        (port ? 14 : 18) + insetL,
         barY + (port ? 26 : 28),
         barW,
         this.p2.hp,
@@ -1707,7 +1730,7 @@ export class GameEngine {
     }
 
     if (this.mode === 'duel' && this.p2) {
-      drawBar(w - (port ? 204 : 248), barY, barW, this.p2.hp, this.p2.maxHp, HERO_DEFS[this.p2.hero].color, 'P2 DAD');
+      drawBar(w - (port ? 204 : 248) - insetR, barY, barW, this.p2.hp, this.p2.maxHp, HERO_DEFS[this.p2.hero].color, 'P2 DAD');
       ctx.save();
       ctx.textAlign = 'center';
       ctx.fillStyle = '#fde047';
@@ -1738,7 +1761,7 @@ export class GameEngine {
         const bName = this.boss.isShadowMirror
           ? `SHADOW ${this.t.heroes[this.boss.hero].name.toUpperCase()}`
           : this.t.heroes[this.boss.hero].name.toUpperCase();
-        drawBar(w - (port ? 204 : 268), barY, port ? 190 : 250, this.boss.hp, this.boss.maxHp, '#ff4d8d', `BOSS: ${bName}`);
+        drawBar(w - (port ? 204 : 268) - insetR, barY, port ? 190 : 250, this.boss.hp, this.boss.maxHp, '#ff4d8d', `BOSS: ${bName}`);
       }
     }
 
@@ -1752,7 +1775,7 @@ export class GameEngine {
       const helpHint = this.saved.language === 'fr' ? 'H: Aide & Contrôles' : 'H: Help & Controls';
       ctx.fillText(
         `${this.t.hudXray}  ·  ${this.t.hudRestart}  ·  ${helpHint}  ·  ${this.t.hudMenu}`,
-        18,
+        18 + insetL,
         this.mode === 'coop' ? 84 : 58
       );
       ctx.restore();
