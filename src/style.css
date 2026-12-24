@@ -20,6 +20,8 @@ body,
 
 #app {
   position: relative;
+  height: 100%;
+  height: 100dvh;
 }
 
 #game-canvas {
@@ -494,12 +496,19 @@ body,
   color: #ffffff;
 }
 
-.hud-help-btn {
-  pointer-events: auto;
+.hud-top-btns {
   position: absolute;
   top: 52px;
   right: 18px;
   z-index: 9;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.hud-help-btn {
+  pointer-events: auto;
   padding: 6px 14px;
   border-radius: 999px;
   border: 2px solid rgba(253, 224, 71, 0.65);
@@ -518,10 +527,6 @@ body,
 
 .hud-music-btn {
   pointer-events: auto;
-  position: absolute;
-  top: 52px;
-  right: 126px;
-  z-index: 9;
   padding: 6px 13px;
   border-radius: 999px;
   border: 2px solid rgba(56, 189, 248, 0.6);
@@ -673,4 +678,132 @@ body,
 .touch-btn.active {
   background: rgba(124, 92, 255, 0.72);
   transform: scale(0.94);
+}
+
+/* Direction arrows are drawn in CSS: the ◀ ▶ glyphs are missing on some devices. */
+.touch-tri {
+  display: block;
+  width: 0;
+  height: 0;
+  border-style: solid;
+  border-color: transparent;
+}
+
+.tri-left {
+  border-width: 9px 13px 9px 0;
+  border-right-color: #ffffff;
+  margin-right: 3px;
+}
+
+.tri-right {
+  border-width: 9px 0 9px 13px;
+  border-left-color: #ffffff;
+  margin-left: 3px;
+}
+
+/* Portrait gate: the game is a landscape design, phones must rotate. */
+#rotate-gate {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: #0d0f18;
+  align-items: center;
+  justify-content: center;
+  padding: 28px;
+  text-align: center;
+}
+
+#rotate-gate.visible {
+  display: flex;
+}
+
+.rotate-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  max-width: 310px;
+}
+
+.rotate-icon {
+  font-size: 56px;
+  animation: rotateHint 2.4s ease-in-out infinite;
+}
+
+@keyframes rotateHint {
+  0%, 30% { transform: rotate(0deg); }
+  60%, 100% { transform: rotate(-90deg); }
+}
+
+.rotate-title {
+  font-size: 1.35rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  color: #fde047;
+}
+
+.rotate-sub {
+  font-size: 0.95rem;
+  line-height: 1.45;
+  color: #cbd5e1;
+}
+
+/* Phone landscape (short viewport): compact the floating HUD buttons and pads. */
+@media (max-height: 520px) {
+  .modal-card {
+    padding: 14px 16px;
+    border-radius: 14px;
+    max-height: 94vh;
+  }
+
+  .modal-header {
+    margin-bottom: 10px;
+    padding-bottom: 8px;
+  }
+
+  .modal-title {
+    font-size: 1.05rem;
+  }
+
+  .level-preview-stage {
+    height: 118px;
+    margin-bottom: 10px;
+  }
+
+  .level-card {
+    padding: 12px;
+  }
+
+  .hud-top-btns {
+    top: 26px;
+    right: 6px;
+    gap: 6px;
+  }
+
+  .hud-help-btn,
+  .hud-music-btn {
+    padding: 4px 9px;
+    font-size: 0.62rem;
+    border-width: 1.5px;
+  }
+
+  .touch-pad {
+    bottom: 10px;
+    gap: 10px;
+  }
+
+  .touch-pad.left {
+    left: 12px;
+  }
+
+  .touch-pad.right {
+    right: 12px;
+  }
+
+  .touch-btn {
+    width: 54px;
+    height: 54px;
+    font-size: 0.78rem;
+  }
 }
