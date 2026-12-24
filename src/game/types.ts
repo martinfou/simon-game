@@ -30,6 +30,7 @@ export type ModalId =
   | 'gallery'
   | 'title_edit'
   | 'help'
+  | 'pause'
   | 'victory';
 
 export interface HeroDef {

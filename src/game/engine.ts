@@ -683,7 +683,8 @@ export class GameEngine {
 
     // === PLAYING SCENE ===
     if (this.input.escapePressed) {
-      this.returnToMenu();
+      // Pause instead of dumping the player straight back to the title screen.
+      this.openModal('pause');
       return;
     }
     if (this.input.restartPressed) {
@@ -1786,15 +1787,17 @@ export class GameEngine {
 
     // Center dramatic banner
     if (this.bannerTimer > 0) {
+      // Portrait keeps the top strip for the HUD buttons; drop the banner below it.
+      const bannerY = this.portrait ? 200 : 118;
       ctx.save();
       ctx.globalAlpha = Math.min(1, this.bannerTimer * 1.5);
       ctx.textAlign = 'center';
       ctx.font = '900 32px system-ui, sans-serif';
       ctx.lineWidth = 6;
       ctx.strokeStyle = '#090b12';
-      ctx.strokeText(this.bannerText, w / 2, 118);
+      ctx.strokeText(this.bannerText, w / 2, bannerY);
       ctx.fillStyle = '#fde047';
-      ctx.fillText(this.bannerText, w / 2, 118);
+      ctx.fillText(this.bannerText, w / 2, bannerY);
       ctx.restore();
     }
   }
@@ -1808,6 +1811,7 @@ export class GameEngine {
     this.levelPreviewData = null;
     this.uiLayer.innerHTML = '';
     if (this.scene === 'playing') {
+      this.input.setTouchVisible(true);
       this.renderHudHelpButton();
     }
   }
@@ -1845,10 +1849,15 @@ export class GameEngine {
     const trackLabel = `♪ ${this.getTrackLabel(this.saved.musicTrack)}`;
     this.uiLayer.innerHTML = `
       <div class="hud-top-btns">
+        <button class="hud-pause-btn" id="hud-pause-trigger" aria-label="${fr ? 'Pause et menu' : 'Pause and menu'}"><span class="pause-icon"><i></i><i></i></span></button>
         <button class="hud-music-btn" id="hud-music-trigger" title="Switch song (M)">${trackLabel}</button>
         <button class="hud-help-btn" id="hud-help-trigger">${label}</button>
       </div>
     `;
+    this.uiLayer.querySelector('#hud-pause-trigger')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      this.openModal('pause');
+    });
     this.uiLayer.querySelector('#hud-music-trigger')?.addEventListener('click', (e) => {
       e.stopPropagation();
       this.cycleMusicTrack();
@@ -1873,6 +1882,7 @@ export class GameEngine {
     else if (id === 'gallery') this.renderGalleryModal();
     else if (id === 'title_edit') this.renderTitleEditModal();
     else if (id === 'help') this.renderHelpModal();
+    else if (id === 'pause') this.renderPauseModal();
     else if (id === 'victory') this.renderVictoryModal();
   }
 
@@ -2510,6 +2520,30 @@ export class GameEngine {
     input?.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') commit();
     });
+  }
+
+  private renderPauseModal(): void {
+    const isFr = this.saved.language === 'fr';
+    this.uiLayer.innerHTML = `
+      <div class="modal-backdrop">
+        <div class="modal-card" style="text-align:center;width:min(420px,92vw);">
+          <div class="modal-title" style="margin-bottom:6px;">PAUSE</div>
+          <p class="hero-desc" style="margin-bottom:16px;">${
+            isFr ? 'Le jeu est en pause.' : 'The game is paused.'
+          }</p>
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <button class="btn btn-primary" id="m-resume">${isFr ? 'Reprendre' : 'Resume'}</button>
+            <button class="btn" id="m-restart">${isFr ? 'Recommencer la page' : 'Restart this page'}</button>
+            <button class="btn" id="m-pause-help">? ${isFr ? 'Aide & contrôles' : 'Help & controls'}</button>
+            <button class="btn" id="m-pause-menu">⌂ ${isFr ? 'Menu principal' : 'Main menu'}</button>
+          </div>
+        </div>
+      </div>
+    `;
+    this.uiLayer.querySelector('#m-resume')?.addEventListener('click', () => this.closeModal());
+    this.uiLayer.querySelector('#m-restart')?.addEventListener('click', () => this.startRun(this.mode));
+    this.uiLayer.querySelector('#m-pause-help')?.addEventListener('click', () => this.openModal('help'));
+    this.uiLayer.querySelector('#m-pause-menu')?.addEventListener('click', () => this.returnToMenu());
   }
 
   private renderHelpModal(): void {
