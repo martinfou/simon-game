@@ -160,7 +160,6 @@ export class GameEngine {
     this.bindEasterEggListener();
     document.getElementById('fs-btn')?.addEventListener('click', () => void this.enterFullscreen());
     document.addEventListener('fullscreenchange', () => {
-      this.fsShown = false;
       this.updateChrome();
     });
     this.resize();
@@ -841,7 +840,7 @@ export class GameEngine {
         }
       }
       // Gentle catch-up warp if a teammate falls way behind off-screen
-      if (this.p1.hp > 0 && this.p2.hp > 0 && Math.abs(this.p1.x - this.p2.x) > this.viewW * 0.85) {
+      if (this.p1.hp > 0 && this.p2.hp > 0 && Math.abs(this.p1.x - this.p2.x) > Math.max(900, this.viewW * 0.85)) {
         const leader = this.p1.x > this.p2.x ? this.p1 : this.p2;
         const trailer = leader === this.p1 ? this.p2 : this.p1;
         trailer.x = leader.x - 36;
@@ -956,7 +955,7 @@ export class GameEngine {
     this.camX += (desiredCamX - this.camX) * Math.min(1, 7.5 * dt);
     if (this.portrait) {
       // Keep the whole level in the tall column, with room for the pads below.
-      this.camY = -(this.viewH - this.level.worldHeight) * 0.22;
+      this.camY = Math.min(0, -(this.viewH - this.level.worldHeight) * 0.22);
     } else {
       this.camY = Math.max(-80, Math.min(60, (this.p1.y - 340) * 0.18));
     }
