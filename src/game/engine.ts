@@ -624,6 +624,8 @@ export class GameEngine {
     }
 
     if (this.activeModal) {
+      // The defeat card needs an explicit choice (it replaced the old "press R").
+      if (this.activeModal === 'defeat') return;
       if (this.activeModal === 'character_select') {
         this.renderCharPreviewCanvases();
       } else if (this.activeModal === 'level_select') {
@@ -938,9 +940,11 @@ export class GameEngine {
     updateProjectiles(this.projectiles, fighters, dt, this.sound, this.effects, this.level.minions, isCoop);
 
     const teamDown = isCoop && this.p2 ? this.p1.hp <= 0 && this.p2.hp <= 0 : this.p1.hp <= 0;
-    if (teamDown) {
+    if (teamDown && !this.defeated) {
       this.defeated = true;
       this.sound.playHit(true);
+      // No R key on a phone: give touch players a real retry button.
+      if (this.input.touchActive) this.openModal('defeat');
     }
 
     // Smooth camera follow
@@ -1214,7 +1218,7 @@ export class GameEngine {
 
     ctx.save();
     ctx.fillStyle = '#475569';
-    const skipText = pt
+    const skipText = pt || ph
       ? this.saved.language === 'fr'
         ? 'Tape un dessin pour le voir en grand'
         : 'Tap a drawing to open it full screen'
@@ -1558,7 +1562,7 @@ export class GameEngine {
     ctx.fillStyle = '#94a3b8';
     ctx.font = port ? '600 15px system-ui, sans-serif' : '600 13px system-ui, sans-serif';
     ctx.textAlign = 'center';
-    const hintText = port
+    const hintText = this.input.touchActive
       ? this.saved.language === 'fr'
         ? 'Tape le titre pour le renommer'
         : 'Tap the title to rename it'
@@ -1639,7 +1643,11 @@ export class GameEngine {
       ctx.fillText(this.t.defeatTitle, w / 2, h / 2 - 14);
       ctx.fillStyle = '#e2e8f0';
       ctx.font = '700 18px system-ui, sans-serif';
-      ctx.fillText(this.t.defeatSub, w / 2, h / 2 + 28);
+      const touchSub =
+        this.saved.language === 'fr'
+          ? 'Touche REJOUER pour recommencer.'
+          : 'Tap PLAY AGAIN to retry.';
+      ctx.fillText(this.input.touchActive ? touchSub : this.t.defeatSub, w / 2, h / 2 + 28);
       ctx.restore();
     }
   }
@@ -1883,6 +1891,7 @@ export class GameEngine {
     else if (id === 'title_edit') this.renderTitleEditModal();
     else if (id === 'help') this.renderHelpModal();
     else if (id === 'pause') this.renderPauseModal();
+    else if (id === 'defeat') this.renderDefeatModal();
     else if (id === 'victory') this.renderVictoryModal();
   }
 
@@ -2522,6 +2531,27 @@ export class GameEngine {
     });
   }
 
+  private renderDefeatModal(): void {
+    const isFr = this.saved.language === 'fr';
+    this.uiLayer.innerHTML = `
+      <div class="modal-backdrop">
+        <div class="modal-card" style="text-align:center;width:min(420px,92vw);">
+          <div class="modal-title" style="color:#ff4d8d;margin-bottom:6px;">${this.t.defeatTitle}</div>
+          <p class="hero-desc" style="margin-bottom:16px;">${
+            isFr ? 'Pas grave, on recommence ?' : 'No worries, go again?'
+          }</p>
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <button class="btn btn-primary" id="m-retry">${isFr ? 'Rejouer' : 'Play again'}</button>
+            <button class="btn" id="m-defeat-menu">⌂ ${isFr ? 'Menu principal' : 'Main menu'}</button>
+          </div>
+        </div>
+      </div>
+    `;
+    this.input.setTouchVisible(false);
+    this.uiLayer.querySelector('#m-retry')?.addEventListener('click', () => this.startRun(this.mode));
+    this.uiLayer.querySelector('#m-defeat-menu')?.addEventListener('click', () => this.returnToMenu());
+  }
+
   private renderPauseModal(): void {
     const isFr = this.saved.language === 'fr';
     this.uiLayer.innerHTML = `
@@ -2567,6 +2597,11 @@ export class GameEngine {
               <div class="ctrl-row"><span>${isFr ? 'Dash (Invulnérable)' : 'Dash (Invulnerable)'}</span><span><span class="kbd">Shift</span></span></div>
               <div class="ctrl-row"><span>${isFr ? 'Rayon-X Dessins' : 'Sketch X-Ray Overlay'}</span><span><span class="kbd">TAB</span></span></div>
               <div class="ctrl-row"><span>${isFr ? 'Recommencer / Menu' : 'Instant Restart / Menu'}</span><span><span class="kbd">R</span> / <span class="kbd">ESC</span></span></div>
+              ${
+                this.input.touchActive
+                  ? `<div class="ctrl-row"><span>${isFr ? 'Tactile' : 'Touch'}</span><span>${isFr ? 'joystick à gauche · boutons à droite · Pause en haut' : 'left stick · right buttons · Pause up top'}</span></div>`
+                  : ''
+              }
             </div>
 
             <div class="help-panel">
