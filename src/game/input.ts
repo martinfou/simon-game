@@ -27,6 +27,8 @@ export class InputManager {
   private prevGamepadButtons: Map<number, boolean[]> = new Map();
   private touchContainer: HTMLElement | null = null;
   private isTouchDevice = false;
+  private joyTouchId: number | null = null;
+  private resetJoyKnob?: () => void;
 
   // Global hotkeys
   tabHeld = false;
@@ -103,21 +105,35 @@ export class InputManager {
 
   setTouchVisible(visible: boolean): void {
     if (!this.touchContainer) return;
-    this.touchContainer.classList.toggle('visible', visible && this.isTouchDevice);
+    const show = visible && this.isTouchDevice;
+    this.touchContainer.classList.toggle('visible', show);
+    if (!show) {
+      // Never leave a stick or a button stuck down while the pads are hidden.
+      this.touchState = emptyState();
+      this.touchPrev = emptyState();
+      this.joyTouchId = null;
+      this.touchContainer.querySelectorAll('.touch-btn.active').forEach((b) => b.classList.remove('active'));
+      this.touchContainer.querySelector('.joy-base')?.classList.remove('active');
+      this.resetJoyKnob?.();
+    }
   }
 
   private setupTouchControls(): void {
     if (!this.touchContainer) return;
+    const icon = (path: string) =>
+      `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${path}</svg>`;
+
     this.touchContainer.innerHTML = `
-      <div class="touch-pad left">
-        <button class="touch-btn touch-arrow" data-act="left" aria-label="Move left"><span class="touch-tri tri-left"></span></button>
-        <button class="touch-btn touch-arrow" data-act="right" aria-label="Move right"><span class="touch-tri tri-right"></span></button>
+      <div class="touch-joy-zone" aria-hidden="true">
+        <div class="joy-base">
+          <div class="joy-knob"></div>
+        </div>
       </div>
-      <div class="touch-pad right">
-        <button class="touch-btn" data-act="dash">DASH</button>
-        <button class="touch-btn" data-act="special">SPEC</button>
-        <button class="touch-btn" data-act="attack">ATK</button>
-        <button class="touch-btn" data-act="jump">JUMP</button>
+      <div class="touch-actions">
+        <button class="touch-btn tbtn-dash" data-act="dash" aria-label="Dash">${icon('<path d="M5 5l7 7-7 7"/><path d="M12 5l7 7-7 7"/>')}</button>
+        <button class="touch-btn tbtn-special" data-act="special" aria-label="Attaque spéciale">${icon('<path d="M12 3l2.3 5.2 5.7.6-4.3 3.8 1.3 5.6L12 15.4 7 18.2l1.3-5.6L4 8.8l5.7-.6z" fill="currentColor" stroke="none"/>')}</button>
+        <button class="touch-btn tbtn-attack" data-act="attack" aria-label="Tirer (maintenir)">${icon('<circle cx="12" cy="12" r="6.5"/><path d="M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4"/>')}</button>
+        <button class="touch-btn tbtn-jump" data-act="jump" aria-label="Sauter">${icon('<path d="M5 13l7-7 7 7"/><path d="M5 19h14"/>')}</button>
       </div>
     `;
 
@@ -144,6 +160,120 @@ export class InputManager {
       btn.addEventListener('mouseup', onUp);
       btn.addEventListener('mouseleave', onUp);
     });
+
+    this.setupJoystick();
+  }
+
+  /** Floating left-thumb joystick: spawns where the thumb lands, glides without lifting. */
+  private setupJoystick(): void {
+    if (!this.touchContainer) return;
+    const zone = this.touchContainer.querySelector<HTMLElement>('.touch-joy-zone');
+    const base = this.touchContainer.querySelector<HTMLElement>('.joy-base');
+    const knob = this.touchContainer.querySelector<HTMLElement>('.joy-knob');
+    if (!zone || !base || !knob) return;
+
+    let originX = 0;
+    let originY = 0;
+    let radius = 42;
+
+    const resetKnob = () => {
+      knob.style.transform = 'translate(-50%, -50%)';
+    };
+    this.resetJoyKnob = resetKnob;
+
+    const start = (clientX: number, clientY: number, id: number | null) => {
+      this.joyTouchId = id;
+      const zr = zone.getBoundingClientRect();
+      const br = base.getBoundingClientRect();
+      radius = Math.max(36, br.width * 0.34);
+      originX = clientX;
+      originY = clientY;
+      base.style.left = `${clientX - zr.left}px`;
+      base.style.top = `${clientY - zr.top}px`;
+      base.style.bottom = 'auto';
+      base.classList.add('active');
+      knob.style.transform = 'translate(-50%, -50%)';
+      this.setAxis(0);
+    };
+
+    const move = (clientX: number, clientY: number) => {
+      let dx = clientX - originX;
+      let dy = clientY - originY;
+      const dist = Math.hypot(dx, dy);
+      if (dist > radius) {
+        dx = (dx / dist) * radius;
+        dy = (dy / dist) * radius;
+      }
+      knob.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
+      this.setAxis(dx / radius);
+    };
+
+    const end = () => {
+      this.joyTouchId = null;
+      this.setAxis(0);
+      base.classList.remove('active');
+      base.style.left = '';
+      base.style.top = '';
+      base.style.bottom = '';
+      resetKnob();
+    };
+
+    zone.addEventListener(
+      'touchstart',
+      (e) => {
+        e.preventDefault();
+        if (this.joyTouchId !== null) return;
+        const t = e.changedTouches[0];
+        if (t) start(t.clientX, t.clientY, t.identifier);
+      },
+      { passive: false }
+    );
+    zone.addEventListener(
+      'touchmove',
+      (e) => {
+        e.preventDefault();
+        for (let i = 0; i < e.changedTouches.length; i++) {
+          const t = e.changedTouches[i];
+          if (t.identifier === this.joyTouchId) {
+            move(t.clientX, t.clientY);
+            break;
+          }
+        }
+      },
+      { passive: false }
+    );
+    const onTouchEnd = (e: TouchEvent) => {
+      for (let i = 0; i < e.changedTouches.length; i++) {
+        if (e.changedTouches[i].identifier === this.joyTouchId) {
+          end();
+          break;
+        }
+      }
+    };
+    zone.addEventListener('touchend', onTouchEnd, { passive: false });
+    zone.addEventListener('touchcancel', onTouchEnd, { passive: false });
+
+    // Mouse fallback so the pad can be tested on a desktop browser.
+    let mouseDown = false;
+    zone.addEventListener('mousedown', (e) => {
+      mouseDown = true;
+      start(e.clientX, e.clientY, -1);
+    });
+    window.addEventListener('mousemove', (e) => {
+      if (mouseDown) move(e.clientX, e.clientY);
+    });
+    window.addEventListener('mouseup', () => {
+      if (mouseDown) {
+        mouseDown = false;
+        end();
+      }
+    });
+  }
+
+  /** Turns the stick's horizontal deflection into left/right with a dead zone. */
+  private setAxis(axis: number) {
+    this.touchState.left = axis < -0.3;
+    this.touchState.right = axis > 0.3;
   }
 
   private pollGamepad(index: number): ControlState {
