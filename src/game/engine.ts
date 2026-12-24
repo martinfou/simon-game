@@ -1062,12 +1062,71 @@ export class GameEngine {
       ctx.stroke();
     }
 
-    // Fanned scans with smooth hover-to-zoom!
     const isFr = this.saved.language === 'fr';
     const ph = this.phoneLayout;
     const pt = this.portrait;
-    const cardDx = pt ? 62 : ph ? 320 : Math.min(250, w * 0.25);
-    const cardCy = pt ? 676 : ph ? h * 0.585 : h * 0.6;
+
+    // Copy header + wrapped heartfelt letter from Dad (measured first so the
+    // photo fan below can be sized from the free space left on the page)
+    ctx.textAlign = 'center';
+    ctx.fillStyle = this.revealHeaderHover ? '#7c5cff' : '#dc2626';
+    const badgeText = this.revealHeaderHover ? `✦ ${this.t.archiveBadge} ✦` : this.t.archiveBadge;
+    const badgeSize = pt ? this.fitFontSize(ctx, badgeText, '800', 17, w - 40) : ph ? 16 : 12;
+    ctx.font = `800 ${badgeSize}px system-ui, sans-serif`;
+    ctx.fillText(badgeText, w / 2, pt ? 68 : ph ? 42 : Math.max(32, h * 0.065));
+
+    ctx.fillStyle = '#0f172a';
+    const headSize = pt
+      ? this.fitFontSize(ctx, this.t.archiveHeadline, '900', 50, w - 36)
+      : ph
+        ? this.fitFontSize(ctx, this.t.archiveHeadline, '900', 54, w - 36)
+        : Math.min(40, Math.max(26, w * 0.036));
+    ctx.font = `900 ${headSize}px system-ui, sans-serif`;
+    ctx.fillText(this.t.archiveHeadline, w / 2, pt ? 120 : ph ? 96 : Math.max(70, h * 0.125));
+
+    // PLAY button first: the letter typography and the photo fan are laid out
+    // in the space left above it so neither can ever cover it on phones.
+    const pbW = pt ? 340 : ph ? 320 : 210;
+    const pbH = pt ? 96 : ph ? 80 : 54;
+    this.revealPlayBox = { x: w / 2 - pbW / 2, y: pt ? h - 152 : ph ? h - 124 : h - 104, w: pbW, h: pbH };
+    const pb = this.revealPlayBox;
+
+    const subMaxW = pt ? Math.min(516, w - 40) : ph ? Math.min(1150, w - 60) : Math.min(760, w - 56);
+    const subStartY = pt ? 152 : ph ? 130 : Math.max(98, h * 0.165);
+    let subFont = pt ? 22 : ph ? 22 : 15;
+    let subLine = pt ? 32 : ph ? 31 : 21;
+    if (pt) {
+      // Shrink the letter a notch on short phones so the fan keeps a playable
+      // size instead of collapsing to postage stamps.
+      for (const [fs, lh] of [[22, 32], [21, 30], [20, 28], [19, 27], [18, 26], [17, 25]]) {
+        ctx.font = `italic 600 ${fs}px Georgia, "Times New Roman", serif`;
+        const lines = this.wrapLines(ctx, this.t.archiveSub, subMaxW);
+        const endY = subStartY + Math.max(0, lines.length - 1) * lh;
+        const avail = Math.max(130, pb.y - 12 - (endY + 16));
+        subFont = fs;
+        subLine = lh;
+        if ((avail - 86) / 0.88 >= 225) break;
+      }
+    }
+    ctx.fillStyle = '#1e293b';
+    ctx.font = `italic 600 ${subFont}px Georgia, "Times New Roman", serif`;
+    const subEndY = this.drawWrappedText(ctx, this.t.archiveSub, w / 2, subStartY, subMaxW, subLine);
+
+    // Fanned scans with smooth hover-to-zoom!
+    const cardCyFixed = ph ? h * 0.585 : h * 0.6;
+    const capW = pt ? Math.min(380, w * 0.62) : ph ? Math.min(320, w * 0.3) : Math.min(245, w * 0.27);
+    // On phones the fan lives between the last letter line and the PLAY pill:
+    // size it from that gap (card frame + caption + lean need ~86 units).
+    let baseW = capW;
+    let cardCy = cardCyFixed;
+    if (pt || ph) {
+      const zoneTop = subEndY + (pt ? 16 : 8);
+      const zoneBottom = pb.y - (pt ? 12 : 8);
+      const avail = Math.max(130, zoneBottom - zoneTop);
+      baseW = Math.max(110, Math.min(capW, (avail - 86) / 0.88));
+      cardCy = zoneTop + avail / 2;
+    }
+    const cardDx = pt ? Math.round(Math.max(40, baseW * 0.22)) : ph ? 320 : Math.min(250, w * 0.25);
     const items = [
       {
         img: this.scans.menu,
@@ -1091,7 +1150,6 @@ export class GameEngine {
         label: isFr ? 'Tes 3 Héros' : 'Your 3 Heroes Sketch',
       },
     ];
-    const baseW = pt ? Math.min(380, w * 0.62) : ph ? Math.min(320, w * 0.3) : Math.min(245, w * 0.27);
     const baseH = baseW * 0.88;
     const floatY = Math.sin(this.time * 2.2) * 4;
 
@@ -1106,38 +1164,8 @@ export class GameEngine {
       return { x: cx - cw / 2, y: cy - ch / 2, w: cw, h: ch };
     });
 
-    // Copy header + wrapped heartfelt letter from Dad
-    ctx.textAlign = 'center';
-    ctx.fillStyle = this.revealHeaderHover ? '#7c5cff' : '#dc2626';
-    const badgeText = this.revealHeaderHover ? `✦ ${this.t.archiveBadge} ✦` : this.t.archiveBadge;
-    const badgeSize = pt ? this.fitFontSize(ctx, badgeText, '800', 17, w - 40) : ph ? 16 : 12;
-    ctx.font = `800 ${badgeSize}px system-ui, sans-serif`;
-    ctx.fillText(badgeText, w / 2, pt ? 68 : ph ? 42 : Math.max(32, h * 0.065));
-
-    ctx.fillStyle = '#0f172a';
-    const headSize = pt
-      ? this.fitFontSize(ctx, this.t.archiveHeadline, '900', 50, w - 36)
-      : ph
-        ? this.fitFontSize(ctx, this.t.archiveHeadline, '900', 54, w - 36)
-        : Math.min(40, Math.max(26, w * 0.036));
-    ctx.font = `900 ${headSize}px system-ui, sans-serif`;
-    ctx.fillText(this.t.archiveHeadline, w / 2, pt ? 120 : ph ? 96 : Math.max(70, h * 0.125));
-
-    ctx.fillStyle = '#1e293b';
-    ctx.font = pt
-      ? 'italic 600 22px Georgia, "Times New Roman", serif'
-      : ph
-        ? 'italic 600 22px Georgia, "Times New Roman", serif'
-        : 'italic 600 15px Georgia, "Times New Roman", serif';
-    this.drawWrappedText(
-      ctx,
-      this.t.archiveSub,
-      w / 2,
-      pt ? 152 : ph ? 130 : Math.max(98, h * 0.165),
-      pt ? Math.min(516, w - 40) : ph ? Math.min(1150, w - 60) : Math.min(760, w - 56),
-      pt ? 32 : ph ? 31 : 21
-    );
-
+    // (Header, letter and PLAY are drawn earlier: their measured height drives
+    // the photo fan layout above.)
     if (this.revealSecretToast > 0) {
       ctx.save();
       const toastW = Math.min(580, w - 32);
@@ -1162,11 +1190,6 @@ export class GameEngine {
       );
       ctx.restore();
     }
-    const pbW = pt ? 340 : ph ? 320 : 210;
-    const pbH = pt ? 96 : ph ? 80 : 54;
-    this.revealPlayBox = { x: w / 2 - pbW / 2, y: pt ? h - 152 : ph ? h - 124 : h - 104, w: pbW, h: pbH };
-    const pb = this.revealPlayBox;
-
     ctx.save();
     const gradBtn = ctx.createLinearGradient(pb.x, pb.y, pb.x + pb.w, pb.y + pb.h);
     gradBtn.addColorStop(0, this.revealPlayHover ? '#9333ea' : '#7c5cff');
@@ -1242,6 +1265,24 @@ export class GameEngine {
     }
   }
 
+  /** Greedy word-wrap that measures only; used to pick the letter typography. */
+  private wrapLines(ctx: CanvasRenderingContext2D, text: string, maxWidth: number): string[] {
+    const words = text.split(' ');
+    const lines: string[] = [];
+    let line = '';
+    for (const word of words) {
+      const test = line ? `${line} ${word}` : word;
+      if (ctx.measureText(test).width > maxWidth && line) {
+        lines.push(line);
+        line = word;
+      } else {
+        line = test;
+      }
+    }
+    if (line) lines.push(line);
+    return lines;
+  }
+
   private drawWrappedText(
     ctx: CanvasRenderingContext2D,
     text: string,
@@ -1249,21 +1290,10 @@ export class GameEngine {
     startY: number,
     maxWidth: number,
     lineHeight: number
-  ): void {
-    const words = text.split(' ');
-    let line = '';
-    let y = startY;
-    for (const word of words) {
-      const test = line ? `${line} ${word}` : word;
-      if (ctx.measureText(test).width > maxWidth && line) {
-        ctx.fillText(line, centerX, y);
-        line = word;
-        y += lineHeight;
-      } else {
-        line = test;
-      }
-    }
-    if (line) ctx.fillText(line, centerX, y);
+  ): number {
+    const lines = this.wrapLines(ctx, text, maxWidth);
+    lines.forEach((line, i) => ctx.fillText(line, centerX, startY + i * lineHeight));
+    return startY + Math.max(0, lines.length - 1) * lineHeight;
   }
 
   private renderMainMenu(ctx: CanvasRenderingContext2D, w: number, h: number): void {
