@@ -65,6 +65,9 @@ export class GameEngine {
 
   private viewW = 1280;
   private viewH = 720;
+  private renderScale = 1;
+  private offsetX = 0;
+  private offsetY = 0;
   private time = 0;
   private revealAwakened = false;
   private revealHoveredCard = -1;
@@ -169,11 +172,66 @@ export class GameEngine {
 
   private resize(): void {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    this.viewW = window.innerWidth;
-    this.viewH = window.innerHeight;
-    this.canvas.width = Math.floor(this.viewW * dpr);
-    this.canvas.height = Math.floor(this.viewH * dpr);
-    this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const cssW = window.innerWidth;
+    const cssH = window.innerHeight;
+    this.canvas.width = Math.floor(cssW * dpr);
+    this.canvas.height = Math.floor(cssH * dpr);
+
+    // Desktop windows keep the raw 1:1 layout. Phones, tablets and other
+    // non-desktop viewports render the fixed 1280x720 design scaled to fit
+    // (letterboxed), so every screen keeps its intended layout.
+    const desktop = cssW >= 1000 && cssW / cssH >= 1.35;
+    if (desktop) {
+      this.renderScale = 1;
+      this.offsetX = 0;
+      this.offsetY = 0;
+      this.viewW = cssW;
+      this.viewH = cssH;
+    } else {
+      const s = Math.min(cssW / 1280, cssH / 720);
+      this.renderScale = s;
+      this.viewW = 1280;
+      this.viewH = 720;
+      this.offsetX = (cssW - 1280 * s) / 2;
+      this.offsetY = (cssH - 720 * s) / 2;
+    }
+    this.ctx.setTransform(
+      dpr * this.renderScale,
+      0,
+      0,
+      dpr * this.renderScale,
+      dpr * this.offsetX,
+      dpr * this.offsetY
+    );
+    this.updateRotateGate(cssW, cssH);
+  }
+
+  /** CSS-pixel pointer coordinates -> design-space coordinates. */
+  private toDesign(clientX: number, clientY: number): { x: number; y: number } {
+    const rect = this.canvas.getBoundingClientRect();
+    return {
+      x: (clientX - rect.left - this.offsetX) / this.renderScale,
+      y: (clientY - rect.top - this.offsetY) / this.renderScale,
+    };
+  }
+
+  /** Portrait phones get a "turn your phone" gate: the game is a landscape design. */
+  private updateRotateGate(cssW: number, cssH: number): void {
+    const gate = document.getElementById('rotate-gate');
+    if (!gate) return;
+    const coarse = window.matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
+    const portrait = cssH > cssW;
+    const show = coarse && portrait && cssW < 900;
+    gate.classList.toggle('visible', show);
+    const fr = this.saved.language === 'fr';
+    const title = gate.querySelector('.rotate-title');
+    const sub = gate.querySelector('.rotate-sub');
+    if (title) title.textContent = fr ? 'Tourne ton téléphone' : 'Turn your phone';
+    if (sub) {
+      sub.textContent = fr
+        ? 'Le jeu se joue en paysage. Tourne l\u2019appareil pour continuer.'
+        : 'This game is played in landscape. Rotate your device to continue.';
+    }
   }
 
   private bindEasterEggListener(): void {
@@ -267,9 +325,7 @@ export class GameEngine {
 
   private bindPointerEvents(): void {
     this.canvas.addEventListener('mousemove', (e) => {
-      const rect = this.canvas.getBoundingClientRect();
-      const mx = e.clientX - rect.left;
-      const my = e.clientY - rect.top;
+      const { x: mx, y: my } = this.toDesign(e.clientX, e.clientY);
 
       if (this.scene === 'archive_reveal') {
         if (this.activeModal) return;
@@ -313,9 +369,7 @@ export class GameEngine {
 
     this.canvas.addEventListener('click', (e) => {
       this.sound.unlock();
-      const rect = this.canvas.getBoundingClientRect();
-      const mx = e.clientX - rect.left;
-      const my = e.clientY - rect.top;
+      const { x: mx, y: my } = this.toDesign(e.clientX, e.clientY);
 
       if (this.scene === 'archive_reveal') {
         if (this.activeModal) return;
@@ -1549,22 +1603,26 @@ export class GameEngine {
       }
     }
 
-    // Top-left micro controls reminder + Help (H)
-    ctx.save();
-    ctx.fillStyle = 'rgba(226, 232, 240, 0.85)';
-    ctx.font = '700 12px system-ui, sans-serif';
-    ctx.textAlign = 'left';
-    const helpHint = this.saved.language === 'fr' ? 'H: Aide & Contrôles' : 'H: Help & Controls';
-    ctx.fillText(
-      `${this.t.hudXray}  ·  ${this.t.hudRestart}  ·  ${helpHint}  ·  ${this.t.hudMenu}`,
-      18,
-      this.mode === 'coop' ? 84 : 58
-    );
-    ctx.restore();
+    // Top-left micro controls reminder + Help (H): keyboard only, hidden on touch
+    // (the two HUD buttons above the canvas carry Help and Music on phones).
+    if (!this.input.touchActive) {
+      ctx.save();
+      ctx.fillStyle = 'rgba(226, 232, 240, 0.85)';
+      ctx.font = '700 12px system-ui, sans-serif';
+      ctx.textAlign = 'left';
+      const helpHint = this.saved.language === 'fr' ? 'H: Aide & Contrôles' : 'H: Help & Controls';
+      ctx.fillText(
+        `${this.t.hudXray}  ·  ${this.t.hudRestart}  ·  ${helpHint}  ·  ${this.t.hudMenu}`,
+        18,
+        this.mode === 'coop' ? 84 : 58
+      );
+      ctx.restore();
+    }
 
     // Clear bottom-center combat controls bar (obvious how to shoot, special & dash!)
-    ctx.save();
-    const isFr = this.saved.language === 'fr';
+    if (!this.input.touchActive) {
+      ctx.save();
+      const isFr = this.saved.language === 'fr';
     const specReady = this.p1.specialCooldown <= 0;
     const barText =
       this.mode === 'duel' || this.mode === 'coop'
@@ -1594,6 +1652,7 @@ export class GameEngine {
     ctx.textBaseline = 'middle';
     ctx.fillText(barText, w / 2, pillY + 15);
     ctx.restore();
+    }
 
     // Center dramatic banner
     if (this.bannerTimer > 0) {
@@ -1651,11 +1710,14 @@ export class GameEngine {
 
   private renderHudHelpButton(): void {
     if (this.activeModal || this.scene !== 'playing') return;
-    const label = this.saved.language === 'fr' ? '? Aide (H)' : '? Help (H)';
+    const fr = this.saved.language === 'fr';
+    const label = this.input.touchActive ? (fr ? '? Aide' : '? Help') : fr ? '? Aide (H)' : '? Help (H)';
     const trackLabel = `♪ ${this.getTrackLabel(this.saved.musicTrack)}`;
     this.uiLayer.innerHTML = `
-      <button class="hud-music-btn" id="hud-music-trigger" title="Switch song (M)">${trackLabel}</button>
-      <button class="hud-help-btn" id="hud-help-trigger">${label}</button>
+      <div class="hud-top-btns">
+        <button class="hud-music-btn" id="hud-music-trigger" title="Switch song (M)">${trackLabel}</button>
+        <button class="hud-help-btn" id="hud-help-trigger">${label}</button>
+      </div>
     `;
     this.uiLayer.querySelector('#hud-music-trigger')?.addEventListener('click', (e) => {
       e.stopPropagation();

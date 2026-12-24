@@ -96,6 +96,11 @@ export class InputManager {
     });
   }
 
+  /** True when the player is on a touch layout (real touch device or narrow window). */
+  get touchActive(): boolean {
+    return this.isTouchDevice;
+  }
+
   setTouchVisible(visible: boolean): void {
     if (!this.touchContainer) return;
     this.touchContainer.classList.toggle('visible', visible && this.isTouchDevice);
@@ -105,8 +110,8 @@ export class InputManager {
     if (!this.touchContainer) return;
     this.touchContainer.innerHTML = `
       <div class="touch-pad left">
-        <button class="touch-btn" data-act="left">◀</button>
-        <button class="touch-btn" data-act="right">▶</button>
+        <button class="touch-btn touch-arrow" data-act="left" aria-label="Move left"><span class="touch-tri tri-left"></span></button>
+        <button class="touch-btn touch-arrow" data-act="right" aria-label="Move right"><span class="touch-tri tri-right"></span></button>
       </div>
       <div class="touch-pad right">
         <button class="touch-btn" data-act="dash">DASH</button>
